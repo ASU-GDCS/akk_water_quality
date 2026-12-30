@@ -1,0 +1,70 @@
+version: 2.1
+
+# Setup configuration: runs the tests, or checks the spreadsheet for new results.
+#
+#   run=checks   default, every push/PR   tests only (no secrets)
+#   run=update   schedule, or by hand     rebuild the GeoJSONs; if they differ from the
+#                                         published ones, continue with publish.yml, which
+#                                         asks for approval. If not, stop: nothing to approve.
+#
+# Needs the WQ_SHEET_URL environment variable and a write deploy key; see README.
+
+setup: true
+
+parameters:
+  run:
+    type: enum
+    enum: [checks, update]
+    default: checks
+
+jobs:
+  checks:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Tests
+          command: |
+            python -m unittest discover -s tests -v
+            bash -n ci/push_geojson.sh
+
+  check-sheet:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Build the GeoJSONs from the spreadsheet
+          command: python scripts/wq_geojson.py build build/layers
+      - run:
+          name: Ask for approval only if something changed
+          command: |
+            changed=0
+            for new in build/layers/*.geojson; do
+              cmp -s "data/$(basename "${new}")" "${new}" || changed=1
+            done
+            if [[ "${changed}" = 0 ]]; then
+              echo "No changes. Nothing to approve."
+              exit 0
+            fi
+            python scripts/wq_geojson.py compare data build/layers
+            jq -n --arg key "${CIRCLE_CONTINUATION_KEY}" --rawfile config .circleci/publish.yml \
+              '{"continuation-key": $key, configuration: $config}' > /tmp/continue.json
+            curl -fsS -X POST -H 'Content-Type: application/json' --data @/tmp/continue.json \
+              https://circleci.com/api/v2/pipeline/continue
+
+workflows:
+  checks:
+    when:
+      equal: [checks, << pipeline.parameters.run >>]
+    jobs:
+      - checks
+
+  check-sheet:
+    when:
+      equal: [update, << pipeline.parameters.run >>]
+    jobs:
+      - check-sheet

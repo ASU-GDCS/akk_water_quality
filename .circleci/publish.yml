@@ -1,0 +1,56 @@
+version: 2.1
+
+# Started by config.yml only when the spreadsheet gives different GeoJSONs:
+# build and preview -> APPROVAL -> commit data/akk_wq_summary_*.geojson to main.
+
+parameters:
+  run:   # must match config.yml, because the pipeline was triggered with it
+    type: enum
+    enum: [checks, update]
+    default: checks
+
+jobs:
+  prepare-update:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Build the GeoJSONs from the spreadsheet
+          command: python scripts/wq_geojson.py build build/layers
+      - run:
+          name: Proposed changes
+          command: |
+            python scripts/wq_geojson.py compare data build/layers | tee build/changes.md
+      - store_artifacts:
+          path: build
+          destination: review
+      - persist_to_workspace:
+          root: .
+          paths:
+            - build/layers
+
+  publish-update:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: small
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      # Installs the repo's write deploy key (Project Settings > SSH Keys)
+      - add_ssh_keys
+      - run:
+          name: Commit the reviewed GeoJSONs to main
+          command: ci/push_geojson.sh
+
+workflows:
+  update:
+    jobs:
+      - prepare-update
+      - hold-for-review:
+          type: approval
+          requires: [prepare-update]
+      - publish-update:
+          requires: [hold-for-review]

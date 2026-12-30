@@ -1,0 +1,29 @@
+<p>{period}, {location_events} sampling events</p>
+<table style="width:100%; border-collapse:collapse; text-align:center;">
+  <tr>
+    <th style="border:1px solid #999; padding:4px;">Bacteria (MPN)</th>
+    <th style="border:1px solid #999; padding:4px;">0</th>
+    <th style="border:1px solid #999; padding:4px;">0–35</th>
+    <th style="border:1px solid #999; padding:4px;">&gt; 35</th>
+  </tr>
+  <tr>
+    <td style="border:1px solid #999; padding:4px;">% of {fib_samples} samples</td>
+    <td style="border:1px solid #999; padding:4px; background-color:#47d45a;">{fib_pct_nondetect}%</td>
+    <td style="border:1px solid #999; padding:4px; background-color:#ff9900;">{fib_pct_positive}%</td>
+    <td style="border:1px solid #999; padding:4px; background-color:#ff8080;">{fib_pct_elevated}%</td>
+  </tr>
+  <tr>
+    <th style="border:1px solid #999; padding:4px;">Nitrate (ppm)</th>
+    <th style="border:1px solid #999; padding:4px;">Avg</th>
+    <th style="border:1px solid #999; padding:4px;">Low</th>
+    <th style="border:1px solid #999; padding:4px;">High</th>
+  </tr>
+  <tr>
+    <td style="border:1px solid #999; padding:4px;">{no3_samples} samples</td>
+    <td style="border:1px solid #999; padding:4px;">{no3_avg}</td>
+    <td style="border:1px solid #999; padding:4px;">{no3_low}</td>
+    <td style="border:1px solid #999; padding:4px;">{no3_high}</td>
+  </tr>
+</table>
+<p>Elevated: bacteria above 35 MPN, nitrate above 2 ppm.</p>
+<p><a href="{report_url}" target="_blank">Open the full report (PDF)</a></p>
