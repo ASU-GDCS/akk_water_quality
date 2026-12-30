@@ -113,7 +113,8 @@ subsite numbers.
 | `fib_pct_positive` | % above 0 and up to 35 MPN |
 | `fib_pct_elevated` | % above 35 MPN |
 | `no3_samples`, `fib_samples` | Samples behind those numbers at this point |
-| `location_events`, `period` | Number of different sampling dates, and the date range, for the whole location |
+| `location_events` | Sampling events for the whole location: the number of samples at its most-sampled site, as in the notebook. Repeat samples on one date each count. |
+| `period` | Date range for the whole location |
 | `report_url` | The PDF report for the location |
 
 Blank cells mean "not tested" and are left out. Halves round up (12.5% becomes 13%), so the

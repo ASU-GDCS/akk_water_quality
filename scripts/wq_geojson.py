@@ -14,6 +14,7 @@ the published files only when the results do.
 """
 
 import argparse
+import collections
 import csv
 import datetime as dt
 import io
@@ -155,14 +156,17 @@ def statistics(rows: list[dict]) -> dict:
 
 
 def point(names: dict, group: list[dict], location_rows: list[dict], lonlat: list[float]) -> dict:
-    dates = {r["date"] for r in location_rows}
+    dates = [r["date"] for r in location_rows]
+    # As in the reports and Rmd/update-data.Rmd: samples at the location's most-sampled site, so
+    # repeat samples on one date each count as an event
+    events = max(collections.Counter(r["Site Name"] for r in location_rows).values())
     report = LOCATIONS[group[0]["Location"]][1]
     return {
         "type": "Feature",
         "properties": {
             **names,
             **statistics(group),
-            "location_events": len(dates),
+            "location_events": events,
             "period": f"{min(dates):%b %Y} – {max(dates):%b %Y}",
             "report_url": f"{PAGES_URL}/{report}",
         },

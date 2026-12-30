@@ -59,6 +59,13 @@ class Summary(unittest.TestCase):
         self.assertEqual((p["subsites"], p["location_events"]), (2, 3))
         self.assertEqual(len(layers[wq.SUBSITES]["features"]), 2)
 
+    def test_events_count_repeat_samples_at_the_most_sampled_site(self):
+        text = HEADER + "A,Papa,1,2026,1,1,1,10\n" * 3 + "A,Papa,1,2026,2,1,1,10\n"
+        text += "B,Papa,2,2026,1,1,1,10\nB,Papa,2,2026,3,1,1,10\n"
+        layers = wq.summarize(wq.read_results(text), {"A": [0, 0], "B": [2, 4]})
+        for layer in layers.values():
+            self.assertEqual({f["properties"]["location_events"] for f in layer["features"]}, {4})
+
     def test_compare_warns_when_samples_vanish(self):
         def layer(*rows):
             return {"features": [{"properties": props(*rows), "geometry": {"coordinates": [0, 0]}}]}
