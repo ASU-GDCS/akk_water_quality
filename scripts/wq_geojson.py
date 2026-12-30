@@ -6,6 +6,7 @@
       CSV export of it) and write, summarized over all dates:
         akk_wq_summary_main.geojson      one point per main site, all its samples pooled
         akk_wq_summary_subsites.geojson  one point per subsite
+        last_sample_date.txt             such as 20261221; the published commit's tag
   wq_geojson.py compare PUBLISHED_DIR NEW_DIR
       Print what would change, as Markdown.
 
@@ -40,6 +41,7 @@ LOCATIONS = {
 }
 COLUMNS = ("Site Name", "Location", "Site Number", "Year", "Month", "Day", "HR NO3_ppm", "Final MPN")
 MAIN, SUBSITES = "akk_wq_summary_main", "akk_wq_summary_subsites"
+LAST_SAMPLE = "last_sample_date.txt"
 FIB_ELEVATED = 35  # MPN; above this is "elevated"
 
 
@@ -202,6 +204,10 @@ def summarize(rows: list[dict], sites: dict[str, list[float]]) -> dict[str, dict
     }
 
 
+def last_sample(rows: list[dict]) -> str:
+    return f"{max(r['date'] for r in rows):%Y%m%d}"
+
+
 def dump(layer: dict) -> str:
     """One feature per line, so git diffs show which sites changed."""
     lines = ",\n".join(json.dumps(f, ensure_ascii=False) for f in layer["features"])
@@ -290,6 +296,8 @@ def main() -> None:
         path = args.out_dir / f"{name}.geojson"
         path.write_text(dump(layer), "utf-8")
         print(f"{path}: {len(layer['features'])} points from {len(rows)} results")
+    (args.out_dir / LAST_SAMPLE).write_text(last_sample(rows) + "\n", "utf-8")
+    print(f"Last sample: {last_sample(rows)}")
 
 
 if __name__ == "__main__":

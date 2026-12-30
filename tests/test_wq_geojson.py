@@ -66,6 +66,10 @@ class Summary(unittest.TestCase):
         for layer in layers.values():
             self.assertEqual({f["properties"]["location_events"] for f in layer["features"]}, {4})
 
+    def test_last_sample_is_the_newest_date_in_any_row_order(self):
+        text = HEADER + "A,Papa,1,2026,12,3,1,10\nA,Papa,1,2026,12,21,1,10\nA,Papa,1,2025,12,30,1,10\n"
+        self.assertEqual(wq.last_sample(wq.read_results(text)), "20261221")
+
     def test_compare_warns_when_samples_vanish(self):
         def layer(*rows):
             return {"features": [{"properties": props(*rows), "geometry": {"coordinates": [0, 0]}}]}

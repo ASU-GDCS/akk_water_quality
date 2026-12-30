@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Commit the reviewed GeoJSONs and PDF reports, and push them to main using the repo's write deploy key.
+# Commit the reviewed GeoJSONs and PDF reports, tag the commit with the date of the last sample
+# (such as 20261221), and push both to main using the repo's write deploy key.
 # Runs in the CircleCI publish-update job after the approval step.
 set -euo pipefail
 
@@ -50,5 +51,21 @@ git config user.name "akk-water-quality-bot"
 git config user.email "akk-water-quality-bot@users.noreply.github.com"
 git commit --quiet -m "Update water quality layers and reports" \
   -m "Reviewed and approved in CircleCI: ${CIRCLE_BUILD_URL:-local run}"
-git push --quiet "${PUSH_URL}" HEAD:main
-echo "Pushed $(git rev-parse --short HEAD) to main"
+
+# A correction without newer samples has the same date, so it becomes 20261221-2, then -3, ...
+date="$(<build/layers/last_sample_date.txt)"
+if [[ ! "${date}" =~ ^[0-9]{8}$ ]]; then
+  echo "Unexpected last sample date '${date}'" >&2
+  exit 1
+fi
+published_tags="$(git ls-remote --tags --refs "${PUSH_URL}" | sed 's|.*refs/tags/||')"
+tag="${date}"
+for ((n = 2; ; n++)); do
+  grep -qxF -- "${tag}" <<< "${published_tags}" || break
+  tag="${date}-${n}"
+done
+git tag -f -a "${tag}" -m "Water quality results through ${date:0:4}-${date:4:2}-${date:6:2}" > /dev/null
+
+# Together or not at all
+git push --quiet --atomic "${PUSH_URL}" HEAD:main "refs/tags/${tag}"
+echo "Pushed $(git rev-parse --short HEAD) to main, tagged ${tag}"

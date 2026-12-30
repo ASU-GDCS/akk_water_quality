@@ -37,6 +37,9 @@ bacteria results below detection as `<10`.
 3. **Approve or cancel.** **Approve** on `hold-for-review` publishes the new PDFs and map data.
    To publish nothing, **Cancel** the workflow, fix the sheet and start again.
 
+Each published update is tagged with the date of the last sample in the sheet, such as `20261221`.
+If that date already has a tag, the new one ends in `-2`, `-3` and so on.
+
 The map and the PDF links show the new numbers within about 15 minutes. The links stay the same,
 so ArcGIS Online needs no changes.
 
