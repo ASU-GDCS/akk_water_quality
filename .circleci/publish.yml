@@ -1,7 +1,7 @@
 version: 2.1
 
 # Started by config.yml only when the spreadsheet gives different GeoJSONs:
-# build and preview -> APPROVAL -> commit data/akk_wq_summary_*.geojson to main.
+# build, make the review page, check against the PDFs -> APPROVAL -> commit data/akk_wq_summary_*.geojson to main.
 
 parameters:
   run:   # must match config.yml, because the pipeline was triggered with it
@@ -20,12 +20,23 @@ jobs:
           name: Build the GeoJSONs from the spreadsheet
           command: python scripts/wq_geojson.py build build/layers
       - run:
-          name: Proposed changes
+          name: Install the PDF reader
+          command: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - run:
+          name: Make the review page
           command: |
-            python scripts/wq_geojson.py compare data build/layers | tee build/changes.md
+            python scripts/wq_geojson.py compare data build/layers
+            python scripts/review.py page data build/layers build/review.html
+            url="https://output.circle-artifacts.com/output/job/${CIRCLE_WORKFLOW_JOB_ID}/artifacts/0/review/review.html"
+            echo "export REVIEW_URL='${url}'" >> "${BASH_ENV}"
+            echo "Review page: ${url}"
       - store_artifacts:
           path: build
           destination: review
+      # After the review page is stored, so the page is there to explain a failure
+      - run:
+          name: Check the numbers against the PDF reports
+          command: python scripts/review.py check build/layers
       - persist_to_workspace:
           root: .
           paths:
@@ -33,11 +44,13 @@ jobs:
       # Last step, because the approval itself cannot run commands
       - run:
           name: Tell Slack an update is waiting
-          command: ci/notify_slack.sh "Water quality update is waiting for approval:"
+          command: |
+            ci/notify_slack.sh "Water quality update is waiting for approval. Review page: ${REVIEW_URL} Approve here:"
       - run:
           name: Tell Slack about the failure
           when: on_fail
-          command: ci/notify_slack.sh "Water quality update failed before approval:"
+          command: |
+            ci/notify_slack.sh "Water quality update failed before approval. Review page, if it was made: ${REVIEW_URL:-none} Details:"
 
   publish-update:
     docker:

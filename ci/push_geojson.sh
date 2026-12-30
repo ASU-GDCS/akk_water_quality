@@ -30,10 +30,11 @@ if [[ -z "${PUSH_URL:-}" ]]; then
   PUSH_URL="git@github.com:ASU-GDCS/akk_water_quality.git"
 fi
 
-# Build on the latest main, but refuse if a published file changed since the preview.
+# Build on the latest main, but refuse if a published layer or a PDF it was checked against
+# changed since the preview.
 git fetch --quiet "${PUSH_URL}" main
-if ! git diff --quiet "${CIRCLE_SHA1:-HEAD}" FETCH_HEAD -- "${layers[@]}"; then
-  echo "The published layers changed on main since this update was prepared. Re-run the update." >&2
+if ! git diff --quiet "${CIRCLE_SHA1:-HEAD}" FETCH_HEAD -- "${layers[@]}" reports; then
+  echo "The published layers or PDF reports changed on main since this update was prepared. Re-run the update." >&2
   exit 1
 fi
 git checkout --quiet -B main FETCH_HEAD

@@ -8,37 +8,100 @@ Water quality reports and map data for West Hawaiʻi reef sites, from
 
 Everything is cumulative: each report and map point summarizes all sampling to date.
 
-```
-reports/<site>_latest.pdf      the current report for each site, overwritten at each update
-data/akk_wq_summary_main.geojson      results per main site, for the web map  } written by
-data/akk_wq_summary_subsites.geojson  results per subsite, for the web map    } CircleCI
-data/akk_wq_sites.csv          sampling site coordinates (longitude, latitude)
-docs/agol_popup.html           pop-up template for ArcGIS Online
-scripts/wq_geojson.py          builds the GeoJSONs from the results spreadsheet
-Rmd/                           notebook with the numbers for the PDF reports
-```
+## Updating after new sampling
 
-## Updating a report
+| Step | What to do |
+|---|---|
+| 1. Add the results | Add rows to the results Google Sheet |
+| 2. Update the PDFs | Replace each changed `reports/<site>_latest.pdf` |
+| 3. Update the map data | Review and approve the update in CircleCI |
 
-Save the new PDF over `reports/<site>_latest.pdf`, then commit and push to `main`. The link
-stays the same. To find an earlier version, open the file on GitHub and click **History**.
+The PDFs and the map data are updated separately, but step 3 compares them and stops if any
+number differs. Finish step 2 first.
 
-## Updating the map data
+### 1. Add the results to the sheet
 
-CircleCI reads the results spreadsheet on a schedule. If the results haven't changed, the run
-ends there. If they have:
+Add one row per sample. Keep the column names as they are, and use the exact `Site Name` and
+`Location` spellings from earlier rows. Leave a cell blank if the test wasn't done, and enter
+bacteria results below detection as `<10`.
 
-1. Open the `prepare-update` job and read **Proposed changes** (also under **Artifacts**, as
-   `review/changes.md`).
-2. Check that the numbers match the PDF reports. The PDFs are not updated automatically.
-3. Click **Approve** on `hold-for-review` to commit the new GeoJSONs to `main`, or **Cancel**
-   the workflow to publish nothing.
+### 2. Update the PDF reports
+
+1. Get the new numbers from the notebook, `Rmd/update-data.Rmd`. It also saves the raw results
+   as `data/akk_wq_results_*.csv`.
+2. Update the numbers, the date range and the number of sampling events in each report, then
+   export it as a PDF. Keep the text as text (not a picture) and the table layout as it is, since
+   step 3 reads the numbers from the PDF.
+3. Save it over the old file, using the same name: `reports/honaunau_latest.pdf`,
+   `reports/papa_latest.pdf` or `reports/puako_latest.pdf`.
+4. Commit and push to `main`. The new PDF is online within a few minutes. Its link stays the
+   same, so `index.html` and the map need no changes.
+
+### 3. Update the map data
+
+1. **Start the check.** In CircleCI, open **akk_water_quality**, click **Trigger Pipeline**,
+   pick branch `main` and add the parameter `run` = `update`. If a schedule is set up, this
+   also happens on its own. It fails if any number differs from the PDFs. If the results haven't
+   changed, there is nothing to approve and the run ends here.
+2. **Review.** If they have changed and match the PDFs, the run waits at `hold-for-review`. Open
+   the review page from the Slack alert, or from the `prepare-update` job under **Artifacts**, as
+   `review/review.html`. It has a table for each report, with changes from the published map in
+   yellow. Look into anything listed under **Also check**.
+3. **Approve or cancel.** **Approve** on `hold-for-review` publishes the new map data. To
+   publish nothing, **Cancel** the workflow, fix the sheet and start again.
+
+The map shows the new numbers within about 15 minutes, with no changes in ArcGIS Online.
 
 An update nobody approves is proposed again at the next run. Approve only the newest one; older
-ones refuse to publish once a newer one has been. To check right away, trigger a pipeline on
-`main` with the parameter `run` = `update`.
+ones refuse to publish once a newer one has been.
 
-### How the numbers are calculated
+### Undoing a mistake
+
+- **PDF:** open the file on GitHub, click **History**, download the earlier version, and commit
+  it over the current one.
+- **Map data:** correct the sheet and run step 3 again. Don't edit the GeoJSONs by hand, since
+  the next update would overwrite the edit.
+
+### Adding a site
+
+- **A sampling site at an existing location:** add a row to `data/akk_wq_sites.csv` with exactly
+  the sheet's `Site Name`, plus its longitude and latitude in decimal degrees.
+- **A new location:** also add its PDF to `reports/`, a section to `index.html`, and an entry to
+  `LOCATIONS` in `scripts/wq_geojson.py`.
+
+Push these changes before running step 3. Until then the update stops with an error naming the
+unknown site.
+
+### If an update fails
+
+| Message | What to do |
+|---|---|
+| `Problems in the spreadsheet` | Fix the rows it lists. Row numbers match the sheet. |
+| `No coordinates in akk_wq_sites.csv for` | Add the site (see above), or fix the spelling in the sheet. |
+| `The spreadsheet has no column named` | Restore the column's original name. |
+| `is the sheet still shared?` or `did not return a CSV` | Share the sheet with **Anyone with the link** as a viewer. |
+| `The new numbers do not match the PDF reports` | Fix the PDF or the sheet for each number listed (red on the review page), then run step 3 again. |
+| `could not be read` | The table layout in the PDF changed, or its text became a picture. Export it again in the usual layout. |
+| `The published layers or PDF reports changed on main` | A newer update or PDF came in after the review. Run step 3 again. |
+| `Expected exactly one additional SSH key` | Check the deploy key (see the setup section). |
+
+## What's in this repository
+
+```
+reports/<site>_latest.pdf             the current report for each site
+data/akk_wq_summary_main.geojson      map data per main site   } written by CircleCI,
+data/akk_wq_summary_subsites.geojson  map data per subsite     } don't edit
+data/akk_wq_sites.csv                 sampling site coordinates
+docs/agol_popup.html                  pop-up template for ArcGIS Online
+index.html                            the web page that lists the reports
+Rmd/                                  notebook with the numbers for the PDF reports
+data/akk_wq_results_*.csv             raw results saved by the notebook
+scripts/wq_geojson.py                 builds the map data from the results sheet
+scripts/review.py                     checks it against the PDFs and makes the review page
+ci/, .circleci/, tests/               the CircleCI update and its tests
+```
+
+## How the numbers are calculated
 
 Main-site values pool every sample from all of its subsites; they are not averages of the
 subsite numbers.
@@ -50,14 +113,12 @@ subsite numbers.
 | `fib_pct_positive` | % above 0 and up to 35 MPN |
 | `fib_pct_elevated` | % above 35 MPN |
 | `no3_samples`, `fib_samples` | Samples behind those numbers at this point |
-| `location_events`, `period` | Sampling dates and date range for the whole location |
+| `location_events`, `period` | Number of different sampling dates, and the date range, for the whole location |
 | `report_url` | The PDF report for the location |
 
 Blank cells mean "not tested" and are left out. Halves round up (12.5% becomes 13%), so the
-three percentages can add up to 101.
-
-A new sampling site needs a row in `data/akk_wq_sites.csv` with exactly the spreadsheet's
-`Site Name`. A new location also needs an entry in `LOCATIONS` in `scripts/wq_geojson.py`.
+three percentages can add up to 101. The notebook rounds halves differently (12.5% shows as
+12%), so use the rounded-up value in the PDFs.
 
 ## The ArcGIS Online layers
 
@@ -97,9 +158,13 @@ You need admin rights on this repository and in the CircleCI organization.
 
 ## Running it locally
 
+The PDF check needs `pdftotext` (`brew install poppler`).
+
 ```bash
 export WQ_SHEET_URL='<Google Sheet link>'
 python3 scripts/wq_geojson.py build build/layers
 python3 scripts/wq_geojson.py compare data build/layers
+python3 scripts/review.py page data build/layers build/review.html
+python3 scripts/review.py check build/layers
 python3 -m unittest discover -s tests
 ```
