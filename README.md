@@ -91,8 +91,9 @@ You need admin rights on this repository and in the CircleCI organization.
    parameter `run` = `update`. Times are in UTC.
 5. **Forked PRs:** under **Project Settings → Advanced**, turn off passing secrets to builds
    from forked pull requests. Check that **dynamic config using setup workflows** is on.
-6. **Email** (optional): under **User Settings → Notifications**, turn on email for workflows
-   awaiting approval.
+6. **Slack alerts** (optional): add `SLACK_WEBHOOK_URL` under **Environment Variables** with a
+   Slack incoming webhook URL. It gets a message when an update is waiting for approval, or when
+   an update run fails. Keep the URL out of this public repository.
 
 ## Running it locally
 

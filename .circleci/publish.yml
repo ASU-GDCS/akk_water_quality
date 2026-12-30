@@ -30,6 +30,14 @@ jobs:
           root: .
           paths:
             - build/layers
+      # Last step, because the approval itself cannot run commands
+      - run:
+          name: Tell Slack an update is waiting
+          command: ci/notify_slack.sh "Water quality update is waiting for approval:"
+      - run:
+          name: Tell Slack about the failure
+          when: on_fail
+          command: ci/notify_slack.sh "Water quality update failed before approval:"
 
   publish-update:
     docker:
@@ -44,6 +52,10 @@ jobs:
       - run:
           name: Commit the reviewed GeoJSONs to main
           command: ci/push_geojson.sh
+      - run:
+          name: Tell Slack about the failure
+          when: on_fail
+          command: ci/notify_slack.sh "Approved water quality update failed to publish:"
 
 workflows:
   update:
