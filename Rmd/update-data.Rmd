@@ -1,0 +1,148 @@
+---
+title: "ʻĀkoʻakoʻa water quality report data"
+output: html_notebook
+editor_options: 
+  chunk_output_type: inline
+---
+
+```{r, echo=FALSE, message=FALSE}
+library(googlesheets4)
+library(tidyverse)
+```
+
+Read in data from google sheet:
+```{r}
+url <- readLines("sheet_url.txt", n = 1, warn = FALSE)
+df <- read_sheet(url) 
+csv_filename <- glue::glue('../data/akk_wq_results_{Sys.Date()}.csv')
+df |> readr::write_csv(csv_filename)
+df |> readr::write_csv('../data/akk_wq_results_latest.csv')
+```
+
+```{r, message=FALSE, echo=FALSE}
+df <- df |> 
+  dplyr::mutate(`Sample Time` = hms::as_hms(`Sample Time`)) |> 
+  dplyr::mutate(date = lubridate::make_date(Year, Month, Day))
+
+df_summary_events <- df |>
+  group_by(Location, `Site Number`) |>
+  dplyr::summarise(n = n()) |>
+  tidyr::pivot_wider(names_from = `Site Number`, 
+                     names_prefix = 'Site ',
+                     values_from = n) |>
+  dplyr::mutate(n_events = pmax(`Site 1`, `Site 2`, `Site 3`, 
+                                `Site 4`, `Site 5`, na.rm = TRUE)) %>%
+  dplyr::relocate(n_events, .after = Location)
+
+
+df_summary_dates <- df |>
+  group_by(Location) |>
+  dplyr::select(Location, date) |>
+  dplyr::summarise(start_date = min(date),
+                   end_date = max(date)) %>%
+  dplyr::left_join(df_summary_events)
+
+site_list <- df_summary_dates |>
+  nest(.by = Location) |>
+  deframe() |>
+  map(as.list)
+```
+
+
+```{r, echo=FALSE}
+df_summary_dates
+```
+
+```{r, message=FALSE, echo=FALSE}
+
+df <- df |>
+  dplyr::mutate(`Final MPN` = purrr::map_chr(`Final MPN`, \(x)
+    if (is.null(x) || is.na(x[1])) NA_character_ else as.character(x[1])
+  ))
+
+df_fibs <- df |>
+  dplyr::mutate(MPN_num = dplyr::if_else(
+    stringr::str_detect(`Final MPN`, "^\\s*<\\s*10(\\.0*)?\\s*$"), 0,
+    readr::parse_number(as.character(`Final MPN`)))) |>
+  dplyr::mutate(FIB_category = dplyr::case_when(
+    MPN_num == 0 ~ "01_NonDetect",
+    MPN_num > 35 ~ "03_Elevated",
+    MPN_num > 0  ~ "02_Positive")) |> 
+  dplyr::select(`Site Name`, Location, `Site Number`, 
+                date, `Final MPN`, MPN_num, FIB_category)
+
+df_fibs_summary <- df_fibs |>
+  dplyr::count(`Site Name`, FIB_category) |>
+  tidyr::complete(`Site Name`, FIB_category, fill = list(n = 0)) |>
+  dplyr::mutate(
+    label = sprintf("%.0f%% (%d/%d)", 100 * n / sum(n), n, sum(n)),
+    .by = `Site Name`
+  ) |>
+  dplyr::select(`Site Name`, FIB_category, label) |>
+  tidyr::pivot_wider(names_from = FIB_category, values_from = label)
+
+df_no3 <- df |> 
+  dplyr::select(`Site Name`, Location, `Site Number`, date, `HR NO3_ppm`) |> 
+  dplyr::group_by(Location, `Site Name`) |> 
+  dplyr::summarise(avg_no3 = round(mean(`HR NO3_ppm`, na.rm = TRUE), 1),
+                   min_no3 = round(min(`HR NO3_ppm`, na.rm = TRUE), 1),
+                   max_no3 = round(max(`HR NO3_ppm`, na.rm = TRUE), 1))
+```
+## Updated Hōnaunau data: 
+
+> **Hōnaunau** data summarized over `r site_list[['Honaunau']][['n_events']]` sampling events from `r format(site_list[['Honaunau']][['start_date']], "%b %Y")` to `r format(site_list[['Honaunau']][['end_date']], "%b %Y")` 
+
+### FIBs data
+
+```{r, echo=FALSE}
+df_fibs_summary |> 
+  dplyr::filter(stringr::str_detect(`Site Name`, "Honaunau"))
+```
+### Nitrate data
+
+```{r, echo=FALSE}
+df_no3 |> 
+  dplyr::filter(stringr::str_detect(`Site Name`, "Honaunau"))
+```
+
+## Updated Pāpā Bay data: 
+
+> **Pāpā Bay** data summarized over `r site_list[['Papa']][['n_events']]` sampling events from `r format(site_list[['Papa']][['start_date']], "%b %Y")` to `r format(site_list[['Papa']][['end_date']], "%b %Y")` 
+
+### FIBs data
+
+```{r, echo=FALSE}
+df_fibs_summary |> 
+  dplyr::filter(stringr::str_detect(`Site Name`, "Papa"))
+```
+### Nitrate data
+
+```{r, echo=FALSE}
+df_no3 |> 
+  dplyr::filter(stringr::str_detect(`Site Name`, "Papa"))
+```
+
+## Updated Pūako data: 
+
+> **Pūako Shoreline** data summarized over `r site_list[['Puako']][['n_events']]` sampling events from `r format(site_list[['Puako']][['start_date']], "%b %Y")` to `r format(site_list[['Puako']][['end_date']], "%b %Y")` 
+
+### FIBs data
+
+```{r, echo=FALSE}
+df_fibs_summary |> 
+  dplyr::filter(stringr::str_detect(`Site Name`, "Puako"))
+```
+### Nitrate data
+
+```{r, echo=FALSE}
+df_no3 |> 
+  dplyr::filter(stringr::str_detect(`Site Name`, "Puako"))
+```
+
+# Table of All Results
+
+```{r, echo=FALSE}
+DT::datatable(df_fibs[,-1], filter = "top", rownames = FALSE,
+              options = list(pageLength = 10, dom = "tip"))
+```
+
