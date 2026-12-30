@@ -8,11 +8,18 @@ if [[ -z "${SLACK_WEBHOOK_URL:-}" ]]; then
   exit 0
 fi
 link="https://app.circleci.com/pipelines/workflows/${CIRCLE_WORKFLOW_ID:-}"
-# curl's own errors are hidden because they can contain the webhook address, and logs are public
-if jq -n --arg text "$1 ${link}" '{text: $text}' |
-  curl -fsS -m 20 -o /dev/null -H 'Content-Type: application/json' -d @- "${SLACK_WEBHOOK_URL}" 2>/dev/null; then
+# Logs are public and curl's own errors can contain the webhook address, so on failure print only
+# curl's exit code, the HTTP status and Slack's one-word reason (such as no_service).
+reply="$(jq -n --arg text "$1 ${link}" '{text: $text}' |
+  curl -sS -m 20 -w '\n%{http_code}' -H 'Content-Type: application/json' -d @- "${SLACK_WEBHOOK_URL}" 2>/dev/null)"
+code=$?
+status="${reply##*$'\n'}"
+reason="${reply%%$'\n'*}"
+if [[ "${code}" = 0 && "${status}" = 200 ]]; then
   echo "Slack alert sent."
 else
-  echo "Slack alert failed; this does not affect the update."
+  [[ "${reason}" =~ ^[a-z_]{1,40}$ ]] || reason="none given"
+  echo "Slack alert failed (curl exit ${code}, HTTP ${status:-none}, reason: ${reason})."
+  echo "Check SLACK_WEBHOOK_URL in the CircleCI project settings. This does not affect the update."
 fi
 exit 0

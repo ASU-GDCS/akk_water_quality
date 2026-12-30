@@ -4,9 +4,9 @@ version: 2.1
 #
 #   run=checks   default, every push/PR   tests only (no secrets)
 #   run=update   schedule, or by hand     rebuild the GeoJSONs; if they differ from the
-#                                         published ones, continue with publish.yml, which
-#                                         checks them against the PDFs and asks for approval.
-#                                         If not, check the published numbers against the PDFs.
+#                                         published ones, or the PDFs need to be made again,
+#                                         continue with publish.yml, which makes the PDFs and
+#                                         asks for approval.
 #
 # Needs the WQ_SHEET_URL environment variable and a write deploy key, and
 # SLACK_WEBHOOK_URL for alerts; see README.
@@ -42,18 +42,14 @@ jobs:
           name: Build the GeoJSONs from the spreadsheet
           command: python scripts/wq_geojson.py build build/layers
       - run:
-          name: Install the PDF reader
-          command: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
-      - run:
           name: Ask for approval only if something changed
           command: |
             changed=0
             for new in build/layers/*.geojson; do
               cmp -s "data/$(basename "${new}")" "${new}" || changed=1
             done
-            if [[ "${changed}" = 0 ]]; then
+            if [[ "${changed}" = 0 ]] && python scripts/make_reports.py current build/layers reports; then
               echo "No changes. Nothing to approve."
-              python scripts/review.py check build/layers
               exit 0
             fi
             python scripts/wq_geojson.py compare data build/layers

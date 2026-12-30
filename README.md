@@ -13,11 +13,10 @@ Everything is cumulative: each report and map point summarizes all sampling to d
 | Step | What to do |
 |---|---|
 | 1. Add the results | Add rows to the results Google Sheet |
-| 2. Update the PDFs | Replace each changed `reports/<site>_latest.pdf` |
-| 3. Update the map data | Review and approve the update in CircleCI |
+| 2. Publish | Review and approve the update in CircleCI |
 
-The PDFs and the map data are updated separately, but step 3 compares them and stops if any
-number differs. Finish step 2 first.
+CircleCI makes the PDF reports and the map data from the sheet, so their numbers always agree.
+Don't edit the PDFs by hand: the next update would overwrite them.
 
 ### 1. Add the results to the sheet
 
@@ -25,51 +24,49 @@ Add one row per sample. Keep the column names as they are, and use the exact `Si
 `Location` spellings from earlier rows. Leave a cell blank if the test wasn't done, and enter
 bacteria results below detection as `<10`.
 
-### 2. Update the PDF reports
-
-1. Get the new numbers from the notebook, `Rmd/update-data.Rmd`. It also saves the raw results
-   as `data/akk_wq_results_*.csv`.
-2. Update the numbers, the date range and the number of sampling events in each report, then
-   export it as a PDF. Keep the text as text (not a picture) and the table layout as it is, since
-   step 3 reads the numbers from the PDF.
-3. Save it over the old file, using the same name: `reports/honaunau_latest.pdf`,
-   `reports/papa_latest.pdf` or `reports/puako_latest.pdf`.
-4. Commit and push to `main`. The new PDF is online within a few minutes. Its link stays the
-   same, so `index.html` and the map need no changes.
-
-### 3. Update the map data
+### 2. Publish the update
 
 1. **Start the check.** In CircleCI, open **akk_water_quality**, click **Trigger Pipeline**,
    pick branch `main` and add the parameter `run` = `update`. If a schedule is set up, this
-   also happens on its own. It fails if any number differs from the PDFs. If the results haven't
-   changed, there is nothing to approve and the run ends here.
-2. **Review.** If they have changed and match the PDFs, the run waits at `hold-for-review`. Open
-   the review page from the Slack alert, or from the `prepare-update` job under **Artifacts**, as
-   `review/review.html`. It has a table for each report, with changes from the published map in
-   yellow. Look into anything listed under **Also check**.
-3. **Approve or cancel.** **Approve** on `hold-for-review` publishes the new map data. To
-   publish nothing, **Cancel** the workflow, fix the sheet and start again.
+   also happens on its own. If nothing has changed, there is nothing to approve and the run
+   ends here.
+2. **Review.** Otherwise the run waits at `hold-for-review`. Open the review page from the Slack
+   alert, or from the `prepare-update` job under **Artifacts**, as `review/review.html`. It has a
+   table for each location, with changes from the published map in yellow, and links to the new
+   PDFs. Look into anything listed under **Also check**.
+3. **Approve or cancel.** **Approve** on `hold-for-review` publishes the new PDFs and map data.
+   To publish nothing, **Cancel** the workflow, fix the sheet and start again.
 
-The map shows the new numbers within about 15 minutes, with no changes in ArcGIS Online.
+The map and the PDF links show the new numbers within about 15 minutes. The links stay the same,
+so ArcGIS Online needs no changes.
 
 An update nobody approves is proposed again at the next run. Approve only the newest one; older
 ones refuse to publish once a newer one has been.
 
 ### Undoing a mistake
 
-- **PDF:** open the file on GitHub, click **History**, download the earlier version, and commit
-  it over the current one.
-- **Map data:** correct the sheet and run step 3 again. Don't edit the GeoJSONs by hand, since
-  the next update would overwrite the edit.
+Correct the sheet and run step 2 again. Don't edit the PDFs or GeoJSONs by hand, since the next
+update would overwrite the edit.
+
+### Changing the look or wording of the reports
+
+Edit `scripts/make_reports.py`, or replace an image in `scripts/report_images/`, and push. The next
+update makes all the PDFs again and asks for approval, even if the results haven't changed.
+
+The script draws the title, legend, results tables and site markers on top of the map images, except
+that Hōnaunau's markers are part of its image.
+If you replace one with a different crop, also adjust that location's positions in `LAYOUTS`.
 
 ### Adding a site
 
 - **A sampling site at an existing location:** add a row to `data/akk_wq_sites.csv` with exactly
-  the sheet's `Site Name`, plus its longitude and latitude in decimal degrees.
-- **A new location:** also add its PDF to `reports/`, a section to `index.html`, and an entry to
-  `LOCATIONS` in `scripts/wq_geojson.py`.
+  the sheet's `Site Name`, plus its longitude and latitude in decimal degrees. Give its table a
+  place on the report map under `LAYOUTS` in `scripts/make_reports.py`.
+- **A new location:** also add a section to `index.html`, an entry to `LOCATIONS` in
+  `scripts/wq_geojson.py`, an entry to `LAYOUTS` in `scripts/make_reports.py`, and its map as
+  `scripts/report_images/<site>_map.jpg`.
 
-Push these changes before running step 3. Until then the update stops with an error naming the
+Push these changes before running step 2. Until then the update stops with an error naming the
 unknown site.
 
 ### If an update fails
@@ -80,24 +77,28 @@ unknown site.
 | `No coordinates in akk_wq_sites.csv for` | Add the site (see above), or fix the spelling in the sheet. |
 | `The spreadsheet has no column named` | Restore the column's original name. |
 | `is the sheet still shared?` or `did not return a CSV` | Share the sheet with **Anyone with the link** as a viewer. |
-| `The new numbers do not match the PDF reports` | Fix the PDF or the sheet for each number listed (red on the review page), then run step 3 again. |
-| `could not be read` | The table layout in the PDF changed, or its text became a picture. Export it again in the usual layout. |
-| `The published layers or PDF reports changed on main` | A newer update or PDF came in after the review. Run step 3 again. |
+| `no place on the report map for site` or `has no map layout` | Add it to `LAYOUTS` (see above). |
+| `The published layers or PDF reports changed on main` | A newer update came in after the review. Run step 2 again. |
+| `Slack alert failed` | Only the alert is affected. Check `SLACK_WEBHOOK_URL` (see the setup section). |
 | `Expected exactly one additional SSH key` | Check the deploy key (see the setup section). |
 
 ## What's in this repository
 
 ```
-reports/<site>_latest.pdf             the current report for each site
-data/akk_wq_summary_main.geojson      map data per main site   } written by CircleCI,
-data/akk_wq_summary_subsites.geojson  map data per subsite     } don't edit
+reports/<site>_latest.pdf             report with the map          }
+reports/<site>_summary_latest.pdf     the same results in a table  } written by CircleCI,
+reports/source.sha256                 shows when to remake PDFs    } don't edit
+data/akk_wq_summary_main.geojson      map data per main site       }
+data/akk_wq_summary_subsites.geojson  map data per subsite         }
 data/akk_wq_sites.csv                 sampling site coordinates
 docs/agol_popup.html                  pop-up template for ArcGIS Online
 index.html                            the web page that lists the reports
-Rmd/                                  notebook with the numbers for the PDF reports
+Rmd/                                  notebook for exploring the results
 data/akk_wq_results_*.csv             raw results saved by the notebook
 scripts/wq_geojson.py                 builds the map data from the results sheet
-scripts/review.py                     checks it against the PDFs and makes the review page
+scripts/make_reports.py               makes the PDF reports from the map data
+scripts/report_images/                maps and logos for the reports
+scripts/review.py                     makes the review page
 ci/, .circleci/, tests/               the CircleCI update and its tests
 ```
 
@@ -118,8 +119,7 @@ subsite numbers.
 | `report_url` | The PDF report for the location |
 
 Blank cells mean "not tested" and are left out. Halves round up (12.5% becomes 13%), so the
-three percentages can add up to 101. The notebook rounds halves differently (12.5% shows as
-12%), so use the rounded-up value in the PDFs.
+three percentages can add up to 99 or 101. The notebook rounds halves differently (12.5% shows as 12%).
 
 ## The ArcGIS Online layers
 
@@ -159,13 +159,30 @@ You need admin rights on this repository and in the CircleCI organization.
 
 ## Running it locally
 
-The PDF check needs `pdftotext` (`brew install poppler`).
+Build the map data and run the tests. This needs only Python 3:
 
 ```bash
 export WQ_SHEET_URL='<Google Sheet link>'
 python3 scripts/wq_geojson.py build build/layers
 python3 scripts/wq_geojson.py compare data build/layers
-python3 scripts/review.py page data build/layers build/review.html
-python3 scripts/review.py check build/layers
 python3 -m unittest discover -s tests
 ```
+
+Make the PDFs from that map data. With Docker running, this uses the same image, fonts and
+WeasyPrint version as CircleCI:
+
+```bash
+docker run --rm -v "$PWD":/repo -w /repo cimg/python:3.12 bash -c '
+  sudo apt-get update -qq &&
+  sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 fonts-crosextra-carlito fonts-inter &&
+  pip install -q weasyprint==70.0 &&
+  python scripts/make_reports.py build build/layers build/reports'
+```
+
+Then make the review page, which links to those PDFs:
+
+```bash
+python3 scripts/review.py data build/layers build/review.html
+```
+
+Everything goes into `build/`, which git ignores. Nothing is published.

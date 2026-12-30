@@ -1,7 +1,7 @@
 version: 2.1
 
-# Started by config.yml only when the spreadsheet gives different GeoJSONs:
-# build, make the review page, check against the PDFs -> APPROVAL -> commit data/akk_wq_summary_*.geojson to main.
+# Started by config.yml only when the GeoJSONs or PDFs would change:
+# build, make the PDFs and the review page -> APPROVAL -> commit the GeoJSONs and PDFs to main.
 
 parameters:
   run:   # must match config.yml, because the pipeline was triggered with it
@@ -20,27 +20,30 @@ jobs:
           name: Build the GeoJSONs from the spreadsheet
           command: python scripts/wq_geojson.py build build/layers
       - run:
-          name: Install the PDF reader
-          command: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          name: Install the PDF maker and its fonts
+          command: |
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 fonts-crosextra-carlito fonts-inter
+            pip install -q weasyprint==70.0
+      - run:
+          name: Make the PDF reports
+          command: python scripts/make_reports.py build build/layers build/reports
       - run:
           name: Make the review page
           command: |
             python scripts/wq_geojson.py compare data build/layers
-            python scripts/review.py page data build/layers build/review.html
+            python scripts/review.py data build/layers build/review.html
             url="https://output.circle-artifacts.com/output/job/${CIRCLE_WORKFLOW_JOB_ID}/artifacts/0/review/review.html"
             echo "export REVIEW_URL='${url}'" >> "${BASH_ENV}"
             echo "Review page: ${url}"
       - store_artifacts:
           path: build
           destination: review
-      # After the review page is stored, so the page is there to explain a failure
-      - run:
-          name: Check the numbers against the PDF reports
-          command: python scripts/review.py check build/layers
       - persist_to_workspace:
           root: .
           paths:
             - build/layers
+            - build/reports
       # Last step, because the approval itself cannot run commands
       - run:
           name: Tell Slack an update is waiting
@@ -63,7 +66,7 @@ jobs:
       # Installs the repo's write deploy key (Project Settings > SSH Keys)
       - add_ssh_keys
       - run:
-          name: Commit the reviewed GeoJSONs to main
+          name: Commit the reviewed GeoJSONs and PDFs to main
           command: ci/push_geojson.sh
       - run:
           name: Tell Slack about the failure

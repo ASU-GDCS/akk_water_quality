@@ -31,7 +31,8 @@ REPO = Path(__file__).resolve().parent.parent
 SITES_CSV = REPO / "data" / "akk_wq_sites.csv"
 PAGES_URL = "https://asu-gdcs.github.io/akk_water_quality"
 
-# "Location" in the spreadsheet -> (name to display, report file). Add new locations here.
+# "Location" in the spreadsheet -> (name to display, report file). Add new locations here
+# and to LAYOUTS in make_reports.py.
 LOCATIONS = {
     "Honaunau": ("Hōnaunau Bay", "reports/honaunau_latest.pdf"),
     "Papa": ("Pāpā Bay", "reports/papa_latest.pdf"),
@@ -47,7 +48,7 @@ class DataError(Exception):
 
 
 def round_half_up(value: Decimal, places: str) -> Decimal:
-    """Round halves up, as the PDF reports do (12.5 -> 13; Python and R would give 12)."""
+    """Round halves up (12.5 -> 13; Python and R would give 12)."""
     return value.quantize(Decimal(places), rounding=ROUND_HALF_UP)
 
 
@@ -282,9 +283,6 @@ def main() -> None:
         text = fetch_sheet(os.environ["WQ_SHEET_URL"])
     else:
         raise DataError("Set WQ_SHEET_URL to the Google Sheet link, or pass --csv")
-    for _, report in LOCATIONS.values():
-        if not (REPO / report).exists():
-            raise DataError(f"{report} is missing, so the map would link to a dead page")
     rows = read_results(text)
     layers = summarize(rows, read_sites())
     args.out_dir.mkdir(parents=True, exist_ok=True)

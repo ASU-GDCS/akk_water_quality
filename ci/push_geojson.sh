@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Commit the reviewed GeoJSONs and push them to main using the repo's write deploy key.
+# Commit the reviewed GeoJSONs and PDF reports, and push them to main using the repo's write deploy key.
 # Runs in the CircleCI publish-update job after the approval step.
 set -euo pipefail
 
@@ -30,8 +30,7 @@ if [[ -z "${PUSH_URL:-}" ]]; then
   PUSH_URL="git@github.com:ASU-GDCS/akk_water_quality.git"
 fi
 
-# Build on the latest main, but refuse if a published layer or a PDF it was checked against
-# changed since the preview.
+# Build on the latest main, but refuse if a published layer or report changed since the preview.
 git fetch --quiet "${PUSH_URL}" main
 if ! git diff --quiet "${CIRCLE_SHA1:-HEAD}" FETCH_HEAD -- "${layers[@]}" reports; then
   echo "The published layers or PDF reports changed on main since this update was prepared. Re-run the update." >&2
@@ -40,15 +39,16 @@ fi
 git checkout --quiet -B main FETCH_HEAD
 
 cp "${candidates[@]}" data/
-git add "${layers[@]}"
+cp build/reports/*.pdf build/reports/source.sha256 reports/
+git add "${layers[@]}" reports
 if git diff --cached --quiet; then
-  echo "Layers unchanged; nothing to commit."
+  echo "Nothing changed; nothing to commit."
   exit 0
 fi
 
 git config user.name "akk-water-quality-bot"
 git config user.email "akk-water-quality-bot@users.noreply.github.com"
-git commit --quiet -m "Update water quality layers" \
+git commit --quiet -m "Update water quality layers and reports" \
   -m "Reviewed and approved in CircleCI: ${CIRCLE_BUILD_URL:-local run}"
 git push --quiet "${PUSH_URL}" HEAD:main
 echo "Pushed $(git rev-parse --short HEAD) to main"
