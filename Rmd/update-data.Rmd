@@ -1,6 +1,10 @@
 ---
 title: "ʻĀkoʻakoʻa water quality report data"
-output: html_notebook
+subtitle: "Updates for December 2026"
+output:
+  html_document: default
+  pdf_document:
+    latex_engine: xelatex
 editor_options: 
   chunk_output_type: inline
 ---
@@ -8,18 +12,11 @@ editor_options:
 ```{r, echo=FALSE, message=FALSE}
 library(googlesheets4)
 library(tidyverse)
-```
-
-Read in data from google sheet:
-```{r}
-url <- readLines("sheet_url.txt", n = 1, warn = FALSE)
+url <- 'https://docs.google.com/spreadsheets/d/1oG-hnOvgu0EQLU6NV1xQhcbLF8wjISXhQolSyy1tLjA/edit?usp=sharing'
 df <- read_sheet(url) 
 csv_filename <- glue::glue('../data/akk_wq_results_{Sys.Date()}.csv')
 df |> readr::write_csv(csv_filename)
 df |> readr::write_csv('../data/akk_wq_results_latest.csv')
-```
-
-```{r, message=FALSE, echo=FALSE}
 df <- df |> 
   dplyr::mutate(`Sample Time` = hms::as_hms(`Sample Time`)) |> 
   dplyr::mutate(date = lubridate::make_date(Year, Month, Day))
@@ -48,9 +45,9 @@ site_list <- df_summary_dates |>
   map(as.list)
 ```
 
-
+Number of sampling events from each site:
 ```{r, echo=FALSE}
-df_summary_dates
+knitr::kable(df_summary_dates)
 ```
 
 ```{r, message=FALSE, echo=FALSE}
@@ -96,13 +93,17 @@ df_no3 <- df |>
 
 ```{r, echo=FALSE}
 df_fibs_summary |> 
-  dplyr::filter(stringr::str_detect(`Site Name`, "Honaunau"))
+  dplyr::filter(stringr::str_detect(`Site Name`, "Honaunau")) |> 
+  knitr::kable()
 ```
 ### Nitrate data
 
 ```{r, echo=FALSE}
 df_no3 |> 
-  dplyr::filter(stringr::str_detect(`Site Name`, "Honaunau"))
+  dplyr::filter(stringr::str_detect(`Site Name`, "Honaunau")) |> 
+  dplyr::ungroup() |> 
+  dplyr::select(-Location) |>
+  knitr::kable()
 ```
 
 ## Updated Pāpā Bay data: 
@@ -113,13 +114,17 @@ df_no3 |>
 
 ```{r, echo=FALSE}
 df_fibs_summary |> 
-  dplyr::filter(stringr::str_detect(`Site Name`, "Papa"))
+  dplyr::filter(stringr::str_detect(`Site Name`, "Papa")) |> 
+  knitr::kable()
 ```
 ### Nitrate data
 
 ```{r, echo=FALSE}
 df_no3 |> 
-  dplyr::filter(stringr::str_detect(`Site Name`, "Papa"))
+  dplyr::filter(stringr::str_detect(`Site Name`, "Papa")) |> 
+  dplyr::ungroup() |>
+  dplyr::select(-Location) |>
+  knitr::kable()
 ```
 
 ## Updated Pūako data: 
@@ -130,18 +135,22 @@ df_no3 |>
 
 ```{r, echo=FALSE}
 df_fibs_summary |> 
-  dplyr::filter(stringr::str_detect(`Site Name`, "Puako"))
+  dplyr::filter(stringr::str_detect(`Site Name`, "Puako")) |> 
+  knitr::kable()
 ```
 ### Nitrate data
 
 ```{r, echo=FALSE}
 df_no3 |> 
-  dplyr::filter(stringr::str_detect(`Site Name`, "Puako"))
+  dplyr::filter(stringr::str_detect(`Site Name`, "Puako")) |> 
+  dplyr::ungroup() |> 
+  dplyr::select(-Location) |>
+  knitr::kable()
 ```
 
 # Table of All Results
 
-```{r, echo=FALSE}
+```{r, echo=FALSE, eval=knitr::is_html_output()}
 DT::datatable(df_fibs[,-1], filter = "top", rownames = FALSE,
               options = list(pageLength = 10, dom = "tip"))
 ```

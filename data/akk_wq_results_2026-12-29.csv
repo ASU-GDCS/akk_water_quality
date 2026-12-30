@@ -1,0 +1,146 @@
+Site Name,Location,Site Number,Year,Month,Day,Bottle,Sample Time,Salinity_psu,HR NO3_ppm,Positive Large Cells,Positive Small Cells,MPN/10,Final MPN,Notes
+Puako WQ Site 1,Puako,1,2024,11,13,,NA,27.75,0.6,NA,NA,,,NA
+Puako WQ Site 2,Puako,2,2024,11,13,,NA,36.07,0.3,NA,NA,,,NA
+Puako WQ Site 3,Puako,3,2024,11,13,,NA,35.63,0.2,NA,NA,,,NA
+Puako WQ Site 4,Puako,4,2024,11,13,,NA,30.22,0.5,NA,NA,,,NA
+Puako WQ Site 5,Puako,5,2024,11,13,,NA,30.95,0.6,NA,NA,,,NA
+Puako WQ Site 1,Puako,1,2026,10,6,,1899-12-30T05:52:00Z,25.62,1.7,0,0,,,NA
+Puako WQ Site 2,Puako,2,2026,10,6,,1899-12-30T06:08:00Z,29.82,0.4,0,0,,,NA
+Puako WQ Site 3,Puako,3,2026,10,6,,1899-12-30T06:24:00Z,29.49,0.2,1,0,,,NA
+Puako WQ Site 4,Puako,4,2026,10,6,,1899-12-30T06:36:00Z,26.13,0.4,1,1,,,NA
+Puako WQ Site 5,Puako,5,2026,10,6,,1899-12-30T06:45:00Z,28.81,0,1,0,,,NA
+Puako WQ Site 1,Puako,1,2026,11,4,,1899-12-30T05:56:00Z,29.23,0.1,0,0,,,NA
+Puako WQ Site 2,Puako,2,2026,11,4,,1899-12-30T06:07:00Z,29.69,0.1,8,3,,,NA
+Puako WQ Site 3,Puako,3,2026,11,4,,1899-12-30T06:24:00Z,29.92,0.1,0,0,,,NA
+Puako WQ Site 4,Puako,4,2026,11,4,,1899-12-30T06:36:00Z,25.46,0.4,2,0,,,NA
+Puako WQ Site 5,Puako,5,2026,11,4,,1899-12-30T06:42:00Z,28.31,0.5,0,0,,,NA
+Puako WQ Site 1,Puako,1,2026,12,2,,1899-12-30T06:00:00Z,22.2,0.6,1,0,,,NA
+Puako WQ Site 2,Puako,2,2026,12,2,,1899-12-30T06:11:00Z,28.7,0,0,0,,,NA
+Puako WQ Site 3,Puako,3,2026,12,2,,1899-12-30T06:24:00Z,29.63,0.3,0,0,,,NA
+Puako WQ Site 4,Puako,4,2026,12,2,,1899-12-30T06:34:00Z,23.01,0.7,0,0,,,NA
+Puako WQ Site 5,Puako,5,2026,12,2,,1899-12-30T06:42:00Z,22.87,0.5,0,0,,,NA
+Honaunau WQ Site 1,Honaunau,1,2024,3,6,,NA,NA,6.5,NA,NA,,,NA
+Honaunau WQ Site 1,Honaunau,1,2024,3,19,,NA,NA,6.6,NA,NA,,,NA
+Honaunau WQ Site 1,Honaunau,1,2024,4,5,,NA,NA,5.3,NA,NA,,,NA
+Honaunau WQ Site 1,Honaunau,1,2024,5,6,,NA,NA,NA,NA,NA,,,NA
+Honaunau WQ Site 1,Honaunau,1,2026,9,24,,1899-12-30T07:56:00Z,5.85,1.1,0,0,,,NA
+Honaunau WQ Site 1,Honaunau,1,2026,10,21,,1899-12-30T06:00:00Z,5.61,3,7,1,,,NA
+Honaunau WQ Site 1,Honaunau,1,2026,11,5,,1899-12-30T06:56:00Z,5.52,0.4,0,1,,,NA
+Honaunau WQ Site 1,Honaunau,1,2026,12,7,,1899-12-30T09:39:00Z,6.67,0.6,1,0,,,NA
+Honaunau WQ Site 2,Honaunau,2,2024,3,6,,NA,NA,3.2,NA,NA,,,NA
+Honaunau WQ Site 2,Honaunau,2,2024,3,19,,NA,NA,3.7,NA,NA,,,NA
+Honaunau WQ Site 2,Honaunau,2,2024,4,5,,NA,NA,2.9,NA,NA,,,NA
+Honaunau WQ Site 2,Honaunau,2,2024,5,6,,NA,NA,NA,NA,NA,,,NA
+Honaunau WQ Site 2,Honaunau,2,2026,9,24,,1899-12-30T08:00:00Z,5.7,0.9,1,0,,,NA
+Honaunau WQ Site 2,Honaunau,2,2026,10,21,,1899-12-30T06:05:00Z,7.55,0,3,1,,,NA
+Honaunau WQ Site 2,Honaunau,2,2026,11,5,,1899-12-30T07:01:00Z,5.87,0,0,0,,,NA
+Honaunau WQ Site 2,Honaunau,2,2026,12,7,,1899-12-30T09:42:00Z,5.68,0,1,0,,,NA
+Honaunau WQ Site 3,Honaunau,3,2024,3,6,,NA,NA,0,NA,NA,,,NA
+Honaunau WQ Site 3,Honaunau,3,2024,3,19,,NA,NA,0,NA,NA,,,NA
+Honaunau WQ Site 3,Honaunau,3,2024,4,5,,NA,NA,0.4,NA,NA,,,NA
+Honaunau WQ Site 3,Honaunau,3,2024,5,6,,NA,NA,NA,NA,NA,,,NA
+Honaunau WQ Site 3,Honaunau,3,2026,9,24,,1899-12-30T08:02:00Z,29.28,0.2,0,0,,,NA
+Honaunau WQ Site 3,Honaunau,3,2026,10,21,,1899-12-30T06:08:00Z,29.39,0.2,0,0,,,NA
+Honaunau WQ Site 3,Honaunau,3,2026,11,5,,1899-12-30T07:03:00Z,28.56,0,0,0,,,NA
+Honaunau WQ Site 3,Honaunau,3,2026,12,7,,1899-12-30T09:43:00Z,28.55,0.1,0,0,,,NA
+Honaunau WQ Site 4,Honaunau,4,2024,3,6,,NA,NA,0.6,NA,NA,,,NA
+Honaunau WQ Site 4,Honaunau,4,2024,3,19,,NA,NA,0,NA,NA,,,NA
+Honaunau WQ Site 4,Honaunau,4,2024,4,5,,NA,NA,0.2,NA,NA,,,NA
+Honaunau WQ Site 4,Honaunau,4,2024,5,6,,NA,NA,NA,NA,NA,,,NA
+Honaunau WQ Site 4,Honaunau,4,2026,9,24,,1899-12-30T08:09:00Z,27.08,0.1,0,0,,,NA
+Honaunau WQ Site 4,Honaunau,4,2026,10,21,,1899-12-30T06:11:00Z,14.39,0.9,3,1,,,NA
+Honaunau WQ Site 4,Honaunau,4,2026,11,5,,1899-12-30T07:06:00Z,26.65,0,0,0,,,NA
+Honaunau WQ Site 4,Honaunau,4,2026,12,7,,1899-12-30T09:47:00Z,27.06,0.1,0,0,,,NA
+Honaunau WQ Site 5,Honaunau,5,2024,4,5,,NA,NA,0.3,NA,NA,,,NA
+Honaunau WQ Site 5,Honaunau,5,2024,5,6,,NA,NA,NA,NA,NA,,,NA
+Honaunau WQ Site 5,Honaunau,5,2026,9,24,,1899-12-30T08:14:00Z,28.98,0.1,1,0,,,NA
+Honaunau WQ Site 5,Honaunau,5,2026,10,21,,1899-12-30T06:17:00Z,28.63,0.3,0,0,,,NA
+Honaunau WQ Site 5,Honaunau,5,2026,11,5,,1899-12-30T07:11:00Z,28.87,0.3,0,0,,,NA
+Honaunau WQ Site 5,Honaunau,5,2026,12,7,,1899-12-30T09:53:00Z,28.99,0.5,0,0,,,NA
+Papa Bay WQ Site 1,Papa,1,2026,9,23,,1899-12-30T07:16:00Z,24.34,0.5,0,0,,,NA
+Papa Bay WQ Site 1,Papa,1,2026,10,22,,1899-12-30T06:35:00Z,26.45,0,0,0,,,NA
+Papa Bay WQ Site 1,Papa,1,2026,11,23,,1899-12-30T09:05:00Z,23.78,0.5,0,0,,,NA
+Papa Bay WQ Site 1,Papa,1,2026,12,21,,1899-12-30T08:30:00Z,28.82,0.1,7,0,,,NA
+Papa Bay WQ Site 2,Papa,2,2026,9,23,,1899-12-30T07:22:00Z,29.91,0.5,0,0,,,NA
+Papa Bay WQ Site 2,Papa,2,2026,10,22,,1899-12-30T06:51:00Z,29.41,0.2,0,0,,,NA
+Papa Bay WQ Site 2,Papa,2,2026,11,23,,1899-12-30T09:09:00Z,29.21,0.4,0,0,,,NA
+Papa Bay WQ Site 2,Papa,2,2026,12,21,,1899-12-30T08:34:00Z,29.68,0.4,0,0,,,NA
+Papa Bay WQ Site 3,Papa,3,2026,9,23,,1899-12-30T07:28:00Z,28.26,0.2,0,0,,,NA
+Papa Bay WQ Site 3,Papa,3,2026,10,22,,1899-12-30T07:01:00Z,28.91,0,0,0,,,NA
+Papa Bay WQ Site 3,Papa,3,2026,11,23,,1899-12-30T09:13:00Z,28.78,0.1,0,0,,,NA
+Papa Bay WQ Site 3,Papa,3,2026,12,21,,1899-12-30T08:39:00Z,29.24,0.3,0,0,,,NA
+Papa Bay WQ Site 4,Papa,4,2026,9,23,,1899-12-30T07:42:00Z,30,0.2,0,1,,,NA
+Papa Bay WQ Site 4,Papa,4,2026,10,22,,1899-12-30T07:10:00Z,30.12,0.2,0,0,,,NA
+Papa Bay WQ Site 4,Papa,4,2026,11,23,,1899-12-30T09:26:00Z,30.07,0,0,0,,,NA
+Papa Bay WQ Site 4,Papa,4,2026,12,21,,1899-12-30T08:49:00Z,30.26,0.3,0,0,,,NA
+Papa Bay WQ Site 5,Papa,5,2026,9,23,,1899-12-30T07:53:00Z,29.2,0.1,0,0,,,NA
+Papa Bay WQ Site 5,Papa,5,2026,10,22,,1899-12-30T07:19:00Z,29.53,0.1,0,0,,,NA
+Papa Bay WQ Site 5,Papa,5,2026,11,23,,1899-12-30T09:34:00Z,28.36,0.2,0,0,,,NA
+Papa Bay WQ Site 5,Papa,5,2026,12,21,,1899-12-30T08:57:00Z,29.4,0.2,0,0,,,NA
+Papa Bay WQ Site 1,Papa,1,2022,2,14,,1899-12-30T08:54:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2022,2,14,,1899-12-30T08:54:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2022,2,14,,1899-12-30T08:54:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2022,2,28,,1899-12-30T03:38:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2022,2,28,,1899-12-30T03:38:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2022,2,28,,1899-12-30T03:38:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2022,3,28,,1899-12-30T07:57:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2022,3,28,,1899-12-30T07:57:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2022,3,28,,1899-12-30T07:57:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2022,2,14,,1899-12-30T08:47:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2022,2,14,,1899-12-30T08:47:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2022,2,14,,1899-12-30T08:47:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2022,2,28,,1899-12-30T08:31:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2022,2,28,,1899-12-30T08:31:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2022,2,28,,1899-12-30T08:31:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2022,3,28,,1899-12-30T07:48:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2022,3,28,,1899-12-30T07:48:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2022,3,28,,1899-12-30T07:48:00Z,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2023,8,15,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2023,8,26,,NA,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2023,9,13,,NA,NA,0.2,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2023,10,25,,NA,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2023,12,8,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2024,1,8,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2024,2,7,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2024,3,6,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2024,4,4,,NA,NA,0.6,NA,NA,,,NA
+Papa Bay WQ Site 1,Papa,1,2024,5,6,,NA,NA,0.5,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2023,8,15,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2023,8,26,,NA,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2023,9,13,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2023,10,25,,NA,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2023,12,8,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2024,1,8,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2024,2,7,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2024,3,6,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2024,4,4,,NA,NA,0.2,NA,NA,,,NA
+Papa Bay WQ Site 2,Papa,2,2024,5,6,,NA,NA,0.3,NA,NA,,,NA
+Papa Bay WQ Site 3,Papa,3,2023,8,15,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 3,Papa,3,2023,8,26,,NA,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 3,Papa,3,2023,9,13,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 3,Papa,3,2023,10,25,,NA,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 3,Papa,3,2023,12,8,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 3,Papa,3,2024,1,8,,NA,NA,0.2,NA,NA,,,NA
+Papa Bay WQ Site 3,Papa,3,2024,3,6,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 3,Papa,3,2024,4,4,,NA,NA,0.1,NA,NA,,,NA
+Papa Bay WQ Site 3,Papa,3,2024,5,6,,NA,NA,0.4,NA,NA,,,NA
+Papa Bay WQ Site 4,Papa,4,2023,8,15,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 4,Papa,4,2023,8,26,,NA,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 4,Papa,4,2023,9,13,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 4,Papa,4,2023,10,25,,NA,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 4,Papa,4,2023,12,8,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 4,Papa,4,2024,1,8,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 4,Papa,4,2024,2,7,,NA,NA,0.2,NA,NA,,,NA
+Papa Bay WQ Site 4,Papa,4,2024,3,6,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 4,Papa,4,2024,4,4,,NA,NA,0.1,NA,NA,,,NA
+Papa Bay WQ Site 4,Papa,4,2024,5,6,,NA,NA,0.1,NA,NA,,,NA
+Papa Bay WQ Site 5,Papa,5,2023,8,15,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 5,Papa,5,2023,8,26,,NA,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 5,Papa,5,2023,9,13,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 5,Papa,5,2023,10,25,,NA,NA,NA,NA,NA,,,NA
+Papa Bay WQ Site 5,Papa,5,2023,12,8,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 5,Papa,5,2024,1,8,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 5,Papa,5,2024,2,7,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 5,Papa,5,2024,3,6,,NA,NA,0,NA,NA,,,NA
+Papa Bay WQ Site 5,Papa,5,2024,4,4,,NA,NA,0.2,NA,NA,,,NA
+Papa Bay WQ Site 5,Papa,5,2024,5,6,,NA,NA,0.4,NA,NA,,,NA
