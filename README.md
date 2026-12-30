@@ -88,11 +88,10 @@ unknown site.
 ## What's in this repository
 
 ```
-reports/<site>_latest.pdf             report with the map          }
-reports/<site>_summary_latest.pdf     the same results in a table  } written by CircleCI,
-reports/source.sha256                 shows when to remake PDFs    } don't edit
-data/akk_wq_summary_main.geojson      map data per main site       }
-data/akk_wq_summary_subsites.geojson  map data per subsite         }
+reports/<site>_latest.pdf             PDF report                 }
+reports/source.sha256                 shows when to remake PDFs  } written by CircleCI,
+data/akk_wq_summary_main.geojson      map data per main site     } don't edit
+data/akk_wq_summary_subsites.geojson  map data per subsite       }
 data/akk_wq_sites.csv                 sampling site coordinates
 docs/agol_popup.html                  pop-up template for ArcGIS Online
 index.html                            the web page that lists the reports

@@ -20,24 +20,19 @@ def words(html):
 
 
 class MakeReports(unittest.TestCase):
-    def test_both_reports_show_the_numbers(self):
+    def test_report_shows_the_numbers(self):
         reports = make_reports.pages(layer())
-        self.assertEqual(sorted(reports), ["papa_latest.pdf", "papa_summary_latest.pdf"])
-        for html in reports.values():
-            text = words(html)
-            self.assertRegex(text, r"70% 9% 22%")
-            self.assertRegex(text, r"\b0\.2 0 2\.1\b")
-            self.assertIn("Summarized over 23 sampling events", text)
-            self.assertIn("February 2022 – December 2026", text)
+        self.assertEqual(list(reports), ["papa_latest.pdf"])
+        text = words(reports["papa_latest.pdf"])
+        self.assertRegex(text, r"70% 9% 22%")
+        self.assertRegex(text, r"\b0\.2 0 2\.1\b")
+        self.assertIn("Summarized over 23 sampling events", text)
+        self.assertIn("February 2022 – December 2026", text)
 
     def test_untested_is_a_dash(self):
         text = words(make_reports.pages(layer(no3_avg=None, no3_low=None, no3_high=None))["papa_latest.pdf"])
         self.assertIn("– – –", text)
         self.assertNotIn("None", text)
-
-    def test_elevated_nitrate_is_highlighted(self):
-        html = make_reports.pages(layer())["papa_summary_latest.pdf"]
-        self.assertEqual(re.findall(r"<td class=high>([^<]+)", html), ["2.1"])
 
     def test_every_location_has_a_layout_and_images(self):
         for _, report in LOCATIONS.values():

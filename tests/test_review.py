@@ -25,7 +25,6 @@ class Review(unittest.TestCase):
     def test_links_to_the_new_pdfs(self):
         html = review.page(layer(), layer())
         self.assertIn('href="reports/papa_latest.pdf"', html)
-        self.assertIn('href="reports/papa_summary_latest.pdf"', html)
 
     def test_lost_samples_are_listed(self):
         self.assertIn("A &lt;1&gt;: no3_samples fell from 8 to 7", review.page(layer(), layer(no3_samples=7)))

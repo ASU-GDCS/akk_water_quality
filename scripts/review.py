@@ -72,9 +72,7 @@ def page(old: dict, new: dict) -> str:
             continue
         sites = [f["properties"] for f in after.values()
                  if f["properties"]["location"] == name and "site_number" in f["properties"]]
-        report = pdfs[name]
-        summary = report.replace("_latest", "_summary_latest")
-        out.append(f'<h2>{escape(name)}</h2>New PDFs: <a href="{report}">report</a> · <a href="{summary}">summary table</a>')
+        out.append(f'<h2>{escape(name)}</h2><a href="{pdfs[name]}">New PDF report</a>')
         out.append('<div class="scroll"><table><thead><tr><th>Date range</th><th>Sampling events</th></tr></thead><tbody><tr>')
         for field in ("period", "location_events"):
             css, html = value(whole, field)

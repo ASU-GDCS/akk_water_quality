@@ -2,9 +2,7 @@
 """Make the PDF reports from the map data, so both always show the same numbers.
 
   make_reports.py build LAYERS_DIR OUT_DIR
-      Write two PDFs per location, and source.sha256:
-        <site>_latest.pdf          the report with the map
-        <site>_summary_latest.pdf  the same results as one table
+      Write <site>_latest.pdf for each location, and source.sha256.
   make_reports.py current LAYERS_DIR REPORTS_DIR
       Exit 0 if the reports were made from this map data by this version of the script and
       its images, 1 if they need to be made again.
@@ -101,32 +99,6 @@ td { border: .75pt solid #000; padding: 0; line-height: 1.05; vertical-align: mi
 .marker { border: 1.2pt solid #000; border-radius: 50%; background: #0ff; font: bold 9pt Inter; text-align: center }
 """
 
-SUMMARY_STYLE = """
-@page { size: 612pt 792pt; margin: 40pt 45pt }
-body { margin: 0; font: 10pt/15.2pt Inter; color: #364153 }
-.brand { font-size: 10.5pt; font-weight: bold; letter-spacing: 1.2pt; color: #34728d }
-header { border-bottom: 2.3pt solid #34728d; padding-bottom: 8pt; position: relative }
-h1 { font-size: 18.5pt; line-height: 26pt; margin: 2pt 0 0; color: #111729; letter-spacing: -.35pt }
-.sub { color: #4a5567 }
-.facts { position: absolute; right: 0; bottom: 8pt; text-align: right; font-size: 9pt; line-height: 12.8pt }
-.facts b { color: #34728d; font-size: 9.7pt }
-p { margin: 4pt 0 0 } sub { font-size: .7em; line-height: 0 }
-h2 { font-size: 13pt; line-height: 18pt; color: #34728d; margin: 17pt 0 5pt; padding-bottom: 3pt; border-bottom: .6pt solid #dfe4ea }
-table { border-collapse: collapse; width: 100%; table-layout: fixed }
-td, th { border: .7pt solid #cdd5e0 }
-.methods td { background: #f8fafc; padding: 7pt 10pt; vertical-align: top; font-size: 9.6pt; line-height: 13.8pt; color: #1d2334 }
-.methods b.head { display: block; font-size: 10.3pt; line-height: 16pt; color: #111729 }
-.results { text-align: center; font-size: 9.8pt }
-.results td, .results th { height: 23.5pt; padding: 0; color: #1d2334 }
-.results thead .top th { background: #34728d; color: #fff }
-.results thead .cols th { background: #e3f1fd; color: #111729 }
-.results .site { background: #f2f5f9; color: #111729; text-align: left; padding-left: 10pt }
-.results td.g { background: #e2fbe8; color: #306339; font-weight: bold }
-.results td.o { background: #fceed8; color: #8e3b1f; font-weight: bold }
-.results td.r { background: #f9e3e2; color: #8c2822; font-weight: bold }
-.results td.high { color: #8c2822; font-weight: bold }
-"""
-
 
 def number(value: float | None) -> str:
     """0 rather than 0.0, as in the original reports; a dash if not tested."""
@@ -213,43 +185,6 @@ def map_report(key: str, sites: list[dict]) -> str:
     return document(f"ʻĀkoʻakoʻa Water Quality Update: {first['location']}", MAP_STYLE, out)
 
 
-def summary_report(key: str, sites: list[dict]) -> str:
-    layout, first = LAYOUTS[key], sites[0]
-    start, end = long_period(first["period"])
-    title = f"Water Quality Update: {escape(first['location'])}"
-    events = f"{first['location_events']} sampling event{'' if first['location_events'] == 1 else 's'}"
-    rows = []
-    for site in sites:
-        cells = [f'<td class="{c}">{percent(site[f])}</td>' for c, f in zip("gor", FIB_FIELDS)]
-        for field in NO3_FIELDS:
-            high = site[field] is not None and site[field] > NO3_ELEVATED
-            cells.append(f'<td{" class=high" if high else ""}>{number(site[field])}</td>')
-        rows.append(f'<tr><th class="site">Site {site["site_number"]}</th>{"".join(cells)}</tr>')
-    return document(f"ʻĀkoʻakoʻa {title}", SUMMARY_STYLE, [
-        '<div class="brand">ʻĀKOʻAKOʻA</div>',
-        f'<header><h1>{title}</h1><div class="sub">{layout.name} Cumulative Results • {start} – {end}</div>',
-        f'<div class="facts"><b>Updated Report</b><br>Summarized over {events}<br>3RC Lab Analysis</div></header>',
-        f"<p>ʻĀkoʻakoʻa conducts water quality sampling {layout.place} to test for indicators of wastewater "
-        "contamination. Water samples are collected during early morning low tide from locations where fresh "
-        "groundwater from land emerges onto the reef, and analyzed for fecal indicator bacteria (FIBs) and "
-        "nitrate (NO<sub>3</sub>) levels at the 3RC lab.</p>",
-        "<h2>Monitoring Parameters &amp; Analytical Methods</h2>",
-        '<table class="methods"><tr><td><b class="head">Fecal Indicator Bacteria (FIBs)</b>Tested using IDEXX '
-        "Enterolert Quanti-Tray method.<br>Positive values indicate wastewater contamination.<br>"
-        "<b>Values &gt; 35 MPN</b> are considered elevated.</td>"
-        '<td><b class="head">Nitrate Levels (NO<sub>3</sub>)</b>Tested using Hanna marine photometer.<br>'
-        f"High nutrients can stimulate excess algae.<br><b>Values &gt; {NO3_ELEVATED} ppm</b> are considered "
-        "elevated.</td></tr></table>",
-        f"<h2>Cumulative Results by Site ({start} – {end})</h2>",
-        '<table class="results"><colgroup><col style="width:18%"><col style="width:18.3%"><col style="width:19.2%">'
-        '<col style="width:18.3%"><col><col><col></colgroup><thead><tr class="top">'
-        '<th rowspan="2" style="text-align:left;padding-left:10pt">Monitoring<br>Site</th>'
-        '<th colspan="3">Fecal Indicator Bacteria (MPN) — % of Samples</th><th colspan="3">Nitrate — NO<sub>3</sub> (ppm)</th></tr>'
-        '<tr class="cols"><th>0</th><th>0–35</th><th>&gt; 35</th><th>Avg</th><th>Low</th><th>High</th></tr></thead>'
-        f'<tbody>{"".join(rows)}</tbody></table>',
-    ])
-
-
 def document(title: str, style: str, body: list[str]) -> str:
     return (
         f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{escape(title)}</title>'
@@ -273,7 +208,6 @@ def pages(layer: dict) -> dict[str, str]:
             raise DataError(f"{name}: no place on the report map for site {', '.join(missing)}; "
                             f"add it to LAYOUTS in make_reports.py")
         out[f"{key}_latest.pdf"] = map_report(key, sites)
-        out[f"{key}_summary_latest.pdf"] = summary_report(key, sites)
     return out
 
 
