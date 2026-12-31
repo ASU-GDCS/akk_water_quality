@@ -3,8 +3,8 @@ version: 2.1
 # Setup configuration: runs the tests, or checks the spreadsheet for new results.
 #
 #   run=checks   default, every push/PR   tests only (no secrets)
-#   run=update   schedule, or by hand     rebuild the GeoJSONs; if they differ from the
-#                                         published ones, or the PDFs need to be made again,
+#   run=update   schedule, or by hand     rebuild the GeoJSON; if it differs from the
+#                                         published one, or the PDFs need to be made again,
 #                                         continue with publish.yml, which makes the PDFs and
 #                                         asks for approval.
 #
@@ -39,16 +39,13 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Build the GeoJSONs from the spreadsheet
+          name: Build the GeoJSON from the spreadsheet
           command: python scripts/wq_geojson.py build build/layers
       - run:
           name: Ask for approval only if something changed
           command: |
-            changed=0
-            for new in build/layers/*.geojson; do
-              cmp -s "data/$(basename "${new}")" "${new}" || changed=1
-            done
-            if [[ "${changed}" = 0 ]] && python scripts/make_reports.py current build/layers reports; then
+            if cmp -s {data,build/layers}/akk_wq_summary.geojson \
+                && python scripts/make_reports.py current build/layers reports; then
               echo "No changes. Nothing to approve."
               exit 0
             fi

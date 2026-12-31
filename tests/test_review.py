@@ -7,12 +7,11 @@ import review  # noqa: E402
 
 
 def layer(**changes):
-    site = {"site_name": "A <1>", "site_number": 1, "location": "Pāpā Bay", "location_events": 8,
+    site = {"level": "site", "site_name": "A <1>", "site_number": 1, "location": "Pāpā Bay", "location_events": 8,
             "period": "Mar 2024 – Dec 2026", "no3_samples": 8, "fib_samples": 8,
             "fib_pct_nondetect": 13, "fib_pct_positive": 50, "fib_pct_elevated": 38,
             "no3_avg": 3.4, "no3_low": 0.0, "no3_high": 6.6, **changes}
-    whole = {**site, "site_name": "Pāpā Bay", "subsites": 1}
-    del whole["site_number"]
+    whole = {**site, "level": "main", "site_name": "Pāpā Bay", "site_number": None}
     return {"features": [{"properties": p, "geometry": {"coordinates": [0, 0]}} for p in (whole, site)]}
 
 

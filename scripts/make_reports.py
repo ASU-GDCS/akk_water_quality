@@ -18,7 +18,7 @@ from html import escape
 from pathlib import Path
 from typing import NamedTuple
 
-from wq_geojson import LOCATIONS, SUBSITES, DataError, load
+from wq_geojson import LOCATIONS, SITE, DataError, load
 
 IMAGES = Path(__file__).resolve().parent / "report_images"
 STAMP = "source.sha256"
@@ -193,10 +193,10 @@ def document(title: str, style: str, body: list[str]) -> str:
 
 
 def pages(layer: dict) -> dict[str, str]:
-    """File name -> HTML for every report. layer: the subsites map data."""
+    """File name -> HTML for every report, from the subsites in the map data."""
     out = {}
     for name, report in LOCATIONS.values():
-        sites = [f["properties"] for f in layer["features"] if f["properties"]["location"] == name]
+        sites = [p for f in layer["features"] if (p := f["properties"])["location"] == name and p["level"] == SITE]
         if not sites:
             continue
         sites.sort(key=lambda p: p["site_number"])
@@ -242,7 +242,7 @@ def main() -> int:
         command.add_argument("layers", type=Path)
         command.add_argument("reports", type=Path)
     args = parser.parse_args()
-    layer = load(args.layers, SUBSITES)
+    layer = load(args.layers)
     if not layer["features"]:
         raise DataError(f"No map data in {args.layers}")
     if args.command == "build":

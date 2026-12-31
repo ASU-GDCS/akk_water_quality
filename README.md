@@ -48,7 +48,7 @@ ones refuse to publish once a newer one has been.
 
 ### Undoing a mistake
 
-Correct the sheet and run step 2 again. Don't edit the PDFs or GeoJSONs by hand, since the next
+Correct the sheet and run step 2 again. Don't edit the PDFs or GeoJSON by hand, since the next
 update would overwrite the edit.
 
 ### Changing the look or wording of the reports
@@ -81,7 +81,7 @@ unknown site.
 | `The spreadsheet has no column named` | Restore the column's original name. |
 | `is the sheet still shared?` or `did not return a CSV` | Share the sheet with **Anyone with the link** as a viewer. |
 | `no place on the report map for site` or `has no map layout` | Add it to `LAYOUTS` (see above). |
-| `The published layers or PDF reports changed on main` | A newer update came in after the review. Run step 2 again. |
+| `The published layer or PDF reports changed on main` | A newer update came in after the review. Run step 2 again. |
 | `Slack alert failed` | Only the alert is affected. Check `SLACK_WEBHOOK_URL` (see the setup section). |
 | `Expected exactly one additional SSH key` | Check the deploy key (see the setup section). |
 
@@ -90,10 +90,10 @@ unknown site.
 ```
 reports/<site>_latest.pdf             PDF report                 }
 reports/source.sha256                 shows when to remake PDFs  } written by CircleCI,
-data/akk_wq_summary_main.geojson      map data per main site     } don't edit
-data/akk_wq_summary_subsites.geojson  map data per subsite       }
+data/akk_wq_summary.geojson           map data                   } don't edit
 data/akk_wq_sites.csv                 sampling site coordinates
 docs/agol_popup.html                  pop-up template for ArcGIS Online
+docs/agol_style.txt                   style expression for ArcGIS Online
 index.html                            the web page that lists the reports
 Rmd/                                  notebook for exploring the results
 data/akk_wq_results_*.csv             raw results saved by the notebook
@@ -111,6 +111,8 @@ subsite numbers.
 
 | Field | Meaning |
 |---|---|
+| `level` | `main` for a main site, `site` for a subsite |
+| `title` | Heading for the pop-up |
 | `no3_avg`, `no3_low`, `no3_high` | Nitrate in ppm (`HR NO3_ppm`), one decimal |
 | `fib_pct_nondetect` | % of bacteria samples below detection (`Final MPN` of `<10`, counted as 0) |
 | `fib_pct_positive` | % above 0 and up to 35 MPN |
@@ -123,19 +125,19 @@ subsite numbers.
 Blank cells mean "not tested" and are left out. Halves round up (12.5% becomes 13%), so the
 three percentages can add up to 99 or 101. The notebook rounds halves differently (12.5% shows as 12%).
 
-## The ArcGIS Online layers
+## The ArcGIS Online layer
 
-Add both URLs to the web map as GeoJSON layers. The map reads them each time it loads.
+Add this URL to the web map as a GeoJSON layer. The map reads it each time it loads.
 
-    https://asu-gdcs.github.io/akk_water_quality/data/akk_wq_summary_main.geojson
-    https://asu-gdcs.github.io/akk_water_quality/data/akk_wq_summary_subsites.geojson
+    https://asu-gdcs.github.io/akk_water_quality/data/akk_wq_summary.geojson
 
-- **Visible range:** show the main sites when zoomed out beyond about 1:18,000 and the subsites
-  when zoomed in past it. Use the same scale for both so there is no gap.
+- **Style:** the file has both main sites and subsites. `docs/agol_style.txt` is an Arcade
+  expression that shows main sites when zoomed out past 1:18,000 and subsites when closer. Use it
+  for a unique value style with symbols for `none`, `some`, `high` and `untested`, but not for
+  `hidden` or other values.
 - **Pop-ups:** add a **Text** element, switch it to source (HTML) view and paste
   `docs/agol_popup.html`. Fields in braces are filled in for each point. For the title, use
-  `{location}` for main sites and `{location}, Site {site_number}` for subsites. Under the field
-  settings, show nitrate with 1 decimal place.
+  `{title}`. Under the field settings, show nitrate with 1 decimal place.
 
 ## One-time CircleCI setup
 

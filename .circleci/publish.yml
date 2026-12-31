@@ -1,7 +1,7 @@
 version: 2.1
 
-# Started by config.yml only when the GeoJSONs or PDFs would change:
-# build, make the PDFs and the review page -> APPROVAL -> commit the GeoJSONs and PDFs to main.
+# Started by config.yml only when the GeoJSON or PDFs would change:
+# build, make the PDFs and the review page -> APPROVAL -> commit the GeoJSON and PDFs to main.
 
 parameters:
   run:   # must match config.yml, because the pipeline was triggered with it
@@ -17,7 +17,7 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Build the GeoJSONs from the spreadsheet
+          name: Build the GeoJSON from the spreadsheet
           command: python scripts/wq_geojson.py build build/layers
       - run:
           name: Install the PDF maker and its fonts
@@ -66,7 +66,7 @@ jobs:
       # Installs the repo's write deploy key (Project Settings > SSH Keys)
       - add_ssh_keys
       - run:
-          name: Commit the reviewed GeoJSONs and PDFs to main
+          name: Commit the reviewed GeoJSON and PDFs to main
           command: ci/push_geojson.sh
       - run:
           name: Tell Slack about the failure

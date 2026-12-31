@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build the water quality GeoJSONs from the results spreadsheet, and preview changes.
+"""Build the water quality GeoJSON from the results spreadsheet, and preview changes.
 
   wq_geojson.py build OUT_DIR [--csv FILE]
       Read the Google Sheet named by the WQ_SHEET_URL environment variable (or a local
       CSV export of it) and write, summarized over all dates:
-        akk_wq_summary_main.geojson      one point per main site, all its samples pooled
-        akk_wq_summary_subsites.geojson  one point per subsite
-        last_sample_date.txt             such as 20261221; the published commit's tag
+        akk_wq_summary.geojson  one point per subsite ("level": "site"), and one per main
+                                site with all its samples pooled ("level": "main")
+        last_sample_date.txt    such as 20261221; the published commit's tag
   wq_geojson.py compare PUBLISHED_DIR NEW_DIR
       Print what would change, as Markdown.
 
@@ -40,7 +40,8 @@ LOCATIONS = {
     "Puako": ("Puakō Shoreline", "reports/puako_latest.pdf"),
 }
 COLUMNS = ("Site Name", "Location", "Site Number", "Year", "Month", "Day", "HR NO3_ppm", "Final MPN")
-MAIN, SUBSITES = "akk_wq_summary_main", "akk_wq_summary_subsites"
+SUMMARY = "akk_wq_summary"
+MAIN, SITE = "main", "site"  # the "level" of a point; the map shows one level at a time
 LAST_SAMPLE = "last_sample_date.txt"
 FIB_ELEVATED = 35  # MPN; above this is "elevated"
 
@@ -177,8 +178,8 @@ def point(names: dict, group: list[dict], location_rows: list[dict], lonlat: lis
     }
 
 
-def summarize(rows: list[dict], sites: dict[str, list[float]]) -> dict[str, dict]:
-    """Return the two layers, keyed by name."""
+def summarize(rows: list[dict], sites: dict[str, list[float]]) -> dict:
+    """The map data: main sites, then subsites. Every point has the same fields."""
     unknown = sorted({r["Site Name"] for r in rows} - set(sites))
     if unknown:
         raise DataError(f"No coordinates in {SITES_CSV.name} for: {', '.join(unknown)}")
@@ -192,16 +193,16 @@ def summarize(rows: list[dict], sites: dict[str, list[float]]) -> dict[str, dict
             here = [r for r in rows if r["Site Name"] == name]
             if len({(r["Location"], r["Site Number"]) for r in here}) != 1:
                 raise DataError(f"{name} has more than one Location or Site Number")
-            labels = {"site_name": name, "location": display, "site_number": int(here[0]["Site Number"])}
+            number = int(here[0]["Site Number"])
+            labels = {"level": SITE, "title": f"{display}, Site {number}", "site_name": name,
+                      "location": display, "site_number": number}
             subsites.append(point(labels, here, everything, sites[name]))
         # The main point sits at the middle of its subsites
         center = [round(sum(sites[n][i] for n in names) / len(names), 6) for i in (0, 1)]
-        labels = {"site_name": display, "location": display, "subsites": len(names)}
+        labels = {"level": MAIN, "title": f"{display} (all sites)", "site_name": display,
+                  "location": display, "site_number": None}
         main.append(point(labels, everything, everything, center))
-    return {
-        name: {"type": "FeatureCollection", "name": name, "features": features}
-        for name, features in ((MAIN, main), (SUBSITES, subsites))
-    }
+    return {"type": "FeatureCollection", "name": SUMMARY, "features": main + subsites}
 
 
 def last_sample(rows: list[dict]) -> str:
@@ -217,12 +218,10 @@ def dump(layer: dict) -> str:
     )
 
 
-def load(folder: Path, *names: str) -> dict:
-    """The layers of a folder (default both) as one; a file that does not exist yet counts as empty."""
-    files = [folder / f"{name}.geojson" for name in names or (MAIN, SUBSITES)]
-    return {"features": [
-        f for path in files if path.exists() for f in json.loads(path.read_text("utf-8"))["features"]
-    ]}
+def load(folder: Path) -> dict:
+    """The map data in a folder; a file that does not exist yet counts as empty."""
+    path = folder / f"{SUMMARY}.geojson"
+    return json.loads(path.read_text("utf-8")) if path.exists() else {"features": []}
 
 
 def sample_warnings(old: dict, new: dict) -> list[str]:
@@ -290,12 +289,11 @@ def main() -> None:
     else:
         raise DataError("Set WQ_SHEET_URL to the Google Sheet link, or pass --csv")
     rows = read_results(text)
-    layers = summarize(rows, read_sites())
+    layer = summarize(rows, read_sites())
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    for name, layer in layers.items():
-        path = args.out_dir / f"{name}.geojson"
-        path.write_text(dump(layer), "utf-8")
-        print(f"{path}: {len(layer['features'])} points from {len(rows)} results")
+    path = args.out_dir / f"{SUMMARY}.geojson"
+    path.write_text(dump(layer), "utf-8")
+    print(f"{path}: {len(layer['features'])} points from {len(rows)} results")
     (args.out_dir / LAST_SAMPLE).write_text(last_sample(rows) + "\n", "utf-8")
     print(f"Last sample: {last_sample(rows)}")
 

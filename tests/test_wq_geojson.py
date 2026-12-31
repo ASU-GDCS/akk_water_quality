@@ -12,7 +12,12 @@ SITES = {"A": [-155.9, 19.4]}
 
 def props(*rows):
     text = HEADER + "".join(f"A,Papa,1,2026,{i + 1},1,{r}\n" for i, r in enumerate(rows))
-    return wq.summarize(wq.read_results(text), SITES)[wq.SUBSITES]["features"][0]["properties"]
+    (site,) = level(wq.summarize(wq.read_results(text), SITES), wq.SITE)
+    return site["properties"]
+
+
+def level(layer, name):
+    return [f for f in layer["features"] if f["properties"]["level"] == name]
 
 
 class Summary(unittest.TestCase):
@@ -51,20 +56,23 @@ class Summary(unittest.TestCase):
         # A: 3 samples, B: 1. Pooled nitrate is 7/4, not the 2.5 mean of the two averages.
         text = HEADER + "".join(f"A,Papa,1,2026,{m},1,1,<10\n" for m in (1, 2, 3))
         text += "B,Papa,2,2026,1,1,4,75\n"
-        layers = wq.summarize(wq.read_results(text), {"A": [0, 0], "B": [2, 4]})
-        (site,) = layers[wq.MAIN]["features"]
+        layer = wq.summarize(wq.read_results(text), {"A": [0, 0], "B": [2, 4]})
+        (site,) = level(layer, wq.MAIN)
         p = site["properties"]
         self.assertEqual(site["geometry"]["coordinates"], [1, 2])
         self.assertEqual((p["no3_avg"], p["no3_high"], p["fib_pct_elevated"]), (1.8, 4, 25))
-        self.assertEqual((p["subsites"], p["location_events"]), (2, 3))
-        self.assertEqual(len(layers[wq.SUBSITES]["features"]), 2)
+        self.assertEqual(p["location_events"], 3)
+        self.assertEqual(
+            [f["properties"]["title"] for f in layer["features"]],
+            ["Pāpā Bay (all sites)", "Pāpā Bay, Site 1", "Pāpā Bay, Site 2"],
+        )
+        self.assertEqual(len({tuple(f["properties"]) for f in layer["features"]}), 1)  # same fields
 
     def test_events_count_repeat_samples_at_the_most_sampled_site(self):
         text = HEADER + "A,Papa,1,2026,1,1,1,10\n" * 3 + "A,Papa,1,2026,2,1,1,10\n"
         text += "B,Papa,2,2026,1,1,1,10\nB,Papa,2,2026,3,1,1,10\n"
-        layers = wq.summarize(wq.read_results(text), {"A": [0, 0], "B": [2, 4]})
-        for layer in layers.values():
-            self.assertEqual({f["properties"]["location_events"] for f in layer["features"]}, {4})
+        layer = wq.summarize(wq.read_results(text), {"A": [0, 0], "B": [2, 4]})
+        self.assertEqual({f["properties"]["location_events"] for f in layer["features"]}, {4})
 
     def test_last_sample_is_the_newest_date_in_any_row_order(self):
         text = HEADER + "A,Papa,1,2026,12,3,1,10\nA,Papa,1,2026,12,21,1,10\nA,Papa,1,2025,12,30,1,10\n"

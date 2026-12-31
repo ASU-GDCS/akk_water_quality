@@ -1,9 +1,0 @@
-{
-"type": "FeatureCollection",
-"name": "akk_wq_summary_main",
-"features": [
-{"type": "Feature", "properties": {"site_name": "Hōnaunau Bay", "location": "Hōnaunau Bay", "subsites": 5, "no3_avg": 1.2, "no3_low": 0.0, "no3_high": 6.6, "no3_samples": 33, "fib_pct_nondetect": 45, "fib_pct_positive": 32, "fib_pct_elevated": 24, "fib_samples": 38, "location_events": 8, "period": "Mar 2024 – Dec 2026", "report_url": "https://asu-gdcs.github.io/akk_water_quality/reports/honaunau_latest.pdf"}, "geometry": {"type": "Point", "coordinates": [-155.911346, 19.423419]}},
-{"type": "Feature", "properties": {"site_name": "Pāpā Bay", "location": "Pāpā Bay", "subsites": 5, "no3_avg": 0.1, "no3_low": 0.0, "no3_high": 0.6, "no3_samples": 59, "fib_pct_nondetect": 80, "fib_pct_positive": 11, "fib_pct_elevated": 8, "fib_samples": 87, "location_events": 23, "period": "Feb 2022 – Dec 2026", "report_url": "https://asu-gdcs.github.io/akk_water_quality/reports/papa_latest.pdf"}, "geometry": {"type": "Point", "coordinates": [-155.899839, 19.209551]}},
-{"type": "Feature", "properties": {"site_name": "Puakō Shoreline", "location": "Puakō Shoreline", "subsites": 5, "no3_avg": 0.4, "no3_low": 0.0, "no3_high": 1.7, "no3_samples": 20, "fib_pct_nondetect": 65, "fib_pct_positive": 30, "fib_pct_elevated": 5, "fib_samples": 20, "location_events": 4, "period": "Nov 2024 – Dec 2026", "report_url": "https://asu-gdcs.github.io/akk_water_quality/reports/puako_latest.pdf"}, "geometry": {"type": "Point", "coordinates": [-155.84854, 19.9668]}}
-]
-}

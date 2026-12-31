@@ -9,10 +9,11 @@ from wq_geojson import LOCATIONS, DataError  # noqa: E402
 
 
 def layer(number=1, **changes):
-    site = {"site_name": "Papa 1", "site_number": number, "location": "Pāpā Bay", "location_events": 23,
+    site = {"level": "site", "site_name": "Papa 1", "site_number": number, "location": "Pāpā Bay", "location_events": 23,
             "period": "Feb 2022 – Dec 2026", "fib_pct_nondetect": 70, "fib_pct_positive": 9,
             "fib_pct_elevated": 22, "no3_avg": 0.2, "no3_low": 0.0, "no3_high": 2.1, **changes}
-    return {"features": [{"properties": site}]}
+    whole = {**site, "level": "main", "site_name": "Pāpā Bay", "site_number": None}
+    return {"features": [{"properties": whole}, {"properties": site}]}
 
 
 def words(html):

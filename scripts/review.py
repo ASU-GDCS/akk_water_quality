@@ -12,7 +12,7 @@ from html import escape
 from pathlib import Path
 
 from make_reports import FIB_FIELDS, NO3_FIELDS
-from wq_geojson import LOCATIONS, DataError, load, sample_warnings
+from wq_geojson import LOCATIONS, MAIN, SITE, DataError, load, sample_warnings
 
 
 def show(value: object) -> str:
@@ -59,7 +59,7 @@ def page(old: dict, new: dict) -> str:
         a, b = before[name], after[name]
         if a["geometry"] != b["geometry"]:
             notes.append(f"{name} moved from {a['geometry']['coordinates']} to {b['geometry']['coordinates']}.")
-        for key in ("location", "site_number", "subsites", "report_url"):
+        for key in ("location", "site_number", "report_url"):
             if a["properties"].get(key) != b["properties"].get(key):
                 notes.append(f"{name}: {key} changed from {a['properties'].get(key)} to {b['properties'].get(key)}.")
     if notes:
@@ -68,10 +68,10 @@ def page(old: dict, new: dict) -> str:
     pdfs = dict(LOCATIONS.values())
     for name, feature in after.items():
         whole = feature["properties"]
-        if "subsites" not in whole:
+        if whole["level"] != MAIN:
             continue
         sites = [f["properties"] for f in after.values()
-                 if f["properties"]["location"] == name and "site_number" in f["properties"]]
+                 if f["properties"]["location"] == name and f["properties"]["level"] == SITE]
         out.append(f'<h2>{escape(name)}</h2><a href="{pdfs[name]}">New PDF report</a>')
         out.append('<div class="scroll"><table><thead><tr><th>Date range</th><th>Sampling events</th></tr></thead><tbody><tr>')
         for field in ("period", "location_events"):
