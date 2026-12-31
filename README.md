@@ -132,7 +132,7 @@ Add this URL to the web map as a GeoJSON layer. The map reads it each time it lo
     https://asu-gdcs.github.io/akk_water_quality/data/akk_wq_summary.geojson
 
 - **Style:** the file has both main sites and subsites. `docs/agol_style.txt` is an Arcade
-  expression that shows main sites when zoomed out past 1:18,000 and subsites when closer. Use it
+  expression that shows main sites when zoomed out past 1:50,000 and subsites when closer. Use it
   for a unique value style with symbols for `none`, `some`, `high` and `untested`, but not for
   `hidden` or other values.
 - **Pop-ups:** add a **Text** element, switch it to source (HTML) view and paste

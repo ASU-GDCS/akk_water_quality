@@ -1,6 +1,6 @@
 // Shows main sites when zoomed out and subsites when zoomed in, colored by the share of
 // bacteria samples above 35 MPN. Give "hidden" no symbol, so those points are not drawn.
-var level = IIf($view.scale > 18000, "main", "site");
+var level = IIf($view.scale > 50000, "main", "site");
 if ($feature.level != level) { return "hidden"; }
 var elevated = $feature.fib_pct_elevated;
 if (IsEmpty(elevated)) { return "untested"; }
